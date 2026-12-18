@@ -261,6 +261,7 @@ function requirePermission(permCode) {
 
 function requireCsrf(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  if (req.path === '/api/auth/login') return next();
   if (!req.session) return next();
   const headerToken = req.get('x-csrf-token') || '';
   const expected = sha256(req.session.csrf_secret);
