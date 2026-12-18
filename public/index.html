@@ -2,7 +2,18 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("satso_theme") === "dark") {
+                    document.documentElement.classList.add("dark-theme");
+                }
+            } catch (_) {}
+        })();
+    </script>
+
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>SATSO MTAL Portalı | Sakarya Arifiye Motorlu Araçlar Teknolojisi</title>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,8 +23,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-    <!-- Yerel Sabitlenmiş PDF.js 4.2.67 (Server /vendor/pdfjs üzerinden sunulur) -->
-    <script src="/vendor/pdfjs/pdf.min.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -28,10 +37,41 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        .tab-panel { animation: panelFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+        /* Minimalist Sekme Geçiş Efektleri (Sola / Sağa Kayma) */
+        .tab-panel { animation: panelFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .tab-panel.slide-from-left { animation: slideFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .tab-panel.slide-from-right { animation: slideFromRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
         @keyframes panelFadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideFromLeft {
+            from { opacity: 0; transform: translateX(-28px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideFromRight {
+            from { opacity: 0; transform: translateX(28px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Tıklanan Yerden Yumuşak Büyüme ve Kapanış Efekti (Modal & Açılır Menü) */
+        .origin-zoom-panel {
+            transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
+            animation: originZoomIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .origin-zoom-panel.is-closing {
+            transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
+            animation: originZoomOut 0.2s cubic-bezier(0.32, 0, 0.67, 1) both;
+            pointer-events: none;
+        }
+        @keyframes originZoomIn {
+            from { opacity: 0; transform: scale(0.86); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes originZoomOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.86); }
         }
 
         body, header, aside, footer, .bg-white, .bg-slate-50, .bg-slate-100, .rounded-2xl {
@@ -42,6 +82,15 @@
                         transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        /* Tema Uyumlu Turuncu Hover Durumları */
+        .nav-btn:hover {
+            border-color: rgba(249, 115, 22, 0.45);
+            color: #ea580c;
+        }
+        .nav-btn.bg-slate-900:hover {
+            background-color: #ea580c !important;
+            color: #ffffff !important;
+        }
         main section .rounded-2xl:hover {
             transform: translateY(-2px);
             border-color: rgba(249, 115, 22, 0.35);
@@ -66,8 +115,8 @@
             background-color: #0b1120 !important; color: #f8fafc !important; border-color: #334155 !important;
         }
         html.dark-theme main section .rounded-2xl:hover {
-            border-color: rgba(56, 189, 248, 0.28);
-            box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.12);
+            border-color: rgba(249, 115, 22, 0.45);
+            box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(249, 115, 22, 0.16);
         }
 
         .theme-switch-track {
@@ -92,11 +141,207 @@
             background: linear-gradient(135deg, #38bdf8, #6366f1);
         }
 
-        input[type="range"].fs-range-slider {
-            -webkit-appearance: none; appearance: none; height: 6px; border-radius: 9999px;
-            background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 55%, #818cf8 100%);
-            outline: none;
+        /* =========================================================
+           SATSO MTAL PORTALI — TEMA VE ARAYÜZ İYİLEŞTİRMELERİ
+           ========================================================= */
+        :root {
+            color-scheme: light;
+            --page-bg: #f4f7fb;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --surface-muted: #eef2f7;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-ui: #e2e8f0;
+            --accent: #ea580c;
+            --focus-ring: rgba(234, 88, 12, .32);
         }
+        html.dark-theme {
+            color-scheme: dark;
+            --page-bg: #0b1120;
+            --surface: #111b2e;
+            --surface-soft: #162238;
+            --surface-muted: #1d2b42;
+            --text-main: #f1f5f9;
+            --text-muted: #a8b6c9;
+            --border-ui: #2a3a52;
+            --accent: #fb923c;
+            --focus-ring: rgba(251, 146, 60, .38);
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--page-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+        }
+        button, input, select, textarea { font: inherit; }
+        button { -webkit-tap-highlight-color: transparent; }
+        button:focus-visible, a:focus-visible, input:focus-visible,
+        select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+        ::selection { background: rgba(249, 115, 22, .24); color: inherit; }
+        ::placeholder { color: #94a3b8; opacity: 1; }
+        html.dark-theme ::placeholder { color: #8293aa; opacity: 1; }
+
+        /* Aydınlık tema yüzeyleri ve daha dengeli kontrast */
+        html:not(.dark-theme) body { background-color: var(--page-bg); }
+        html:not(.dark-theme) header { background-color: rgba(255,255,255,.94); }
+        html:not(.dark-theme) input,
+        html:not(.dark-theme) select,
+        html:not(.dark-theme) textarea {
+            color: #0f172a;
+            background-color: #fff;
+            border-color: #cbd5e1;
+        }
+
+        /* Karanlık tema: opaklık varyantları dahil tüm temel yüzeyler */
+        html.dark-theme body { background-color: var(--page-bg) !important; color: var(--text-main); }
+        html.dark-theme header,
+        html.dark-theme footer,
+        html.dark-theme aside,
+        html.dark-theme .bg-white,
+        html.dark-theme [class~="bg-white/95"],
+        html.dark-theme [class~="bg-white/90"],
+        html.dark-theme [class~="bg-white/80"] {
+            background-color: var(--surface) !important;
+            border-color: var(--border-ui) !important;
+        }
+        html.dark-theme .bg-slate-50,
+        html.dark-theme [class~="bg-slate-50/70"],
+        html.dark-theme .bg-slate-100,
+        html.dark-theme [class~="bg-slate-100/80"] {
+            background-color: var(--surface-soft) !important;
+            border-color: var(--border-ui) !important;
+        }
+        html.dark-theme .bg-slate-200 { background-color: var(--surface-muted) !important; }
+        html.dark-theme .text-slate-900 { color: #f8fafc !important; }
+        html.dark-theme .text-slate-800 { color: #e8eef7 !important; }
+        html.dark-theme .text-slate-700 { color: #d3deeb !important; }
+        html.dark-theme .text-slate-600,
+        html.dark-theme .text-slate-500 { color: var(--text-muted) !important; }
+        html.dark-theme .text-slate-400 { color: #91a2b9 !important; }
+        html.dark-theme .text-slate-300 { color: #c2cede !important; }
+        html.dark-theme .border-slate-100,
+        html.dark-theme .border-slate-200,
+        html.dark-theme [class~="border-slate-200/80"] { border-color: var(--border-ui) !important; }
+        html.dark-theme .border-slate-700,
+        html.dark-theme .border-slate-800 { border-color: #34465f !important; }
+
+        /* Pastel rozet ve bilgi kartları karanlık temada göz yormasın */
+        html.dark-theme .bg-orange-50 { background-color: rgba(234,88,12,.14) !important; }
+        html.dark-theme .bg-amber-50 { background-color: rgba(245,158,11,.13) !important; }
+        html.dark-theme .bg-emerald-50 { background-color: rgba(16,185,129,.13) !important; }
+        html.dark-theme .bg-rose-50 { background-color: rgba(244,63,94,.13) !important; }
+        html.dark-theme .bg-orange-500\/10,
+        html.dark-theme .bg-orange-500\/15 { background-color: rgba(249,115,22,.14) !important; }
+        html.dark-theme .bg-emerald-500\/10 { background-color: rgba(16,185,129,.14) !important; }
+        html.dark-theme .bg-indigo-500\/10 { background-color: rgba(99,102,241,.15) !important; }
+        html.dark-theme .bg-purple-500\/10 { background-color: rgba(168,85,247,.15) !important; }
+        html.dark-theme .bg-sky-500\/10 { background-color: rgba(14,165,233,.15) !important; }
+        html.dark-theme .text-orange-700,
+        html.dark-theme .text-orange-600 { color: #fdba74 !important; }
+        html.dark-theme .text-amber-700,
+        html.dark-theme .text-amber-600 { color: #fcd34d !important; }
+        html.dark-theme .text-emerald-700,
+        html.dark-theme .text-emerald-600 { color: #6ee7b7 !important; }
+        html.dark-theme .text-rose-700,
+        html.dark-theme .text-rose-600 { color: #fda4af !important; }
+        html.dark-theme .text-indigo-700 { color: #c7d2fe !important; }
+        html.dark-theme .text-purple-700 { color: #e9d5ff !important; }
+        html.dark-theme .text-sky-700,
+        html.dark-theme .text-sky-600 { color: #7dd3fc !important; }
+
+        /* Form alanları, açılır listeler ve dosya seçiciler */
+        html.dark-theme input,
+        html.dark-theme select,
+        html.dark-theme textarea {
+            color: #f1f5f9 !important;
+            background-color: #0c1526 !important;
+            border-color: #3a4c66 !important;
+            caret-color: #fb923c;
+        }
+        html.dark-theme select option { color: #f1f5f9; background: #111b2e; }
+        html.dark-theme input:disabled,
+        html.dark-theme select:disabled,
+        html.dark-theme textarea:disabled {
+            color: #8293aa !important;
+            background-color: #18253a !important;
+        }
+        html.dark-theme input[type="checkbox"],
+        html.dark-theme input[type="radio"] { accent-color: #f97316; }
+        html.dark-theme input[type="file"]::file-selector-button {
+            color: #e2e8f0;
+            background: #26364d;
+            border: 0;
+            border-radius: .5rem;
+            padding: .35rem .65rem;
+            margin-right: .65rem;
+        }
+
+        /* Modallar, sohbet alanı, tablolar ve kaydırma çubukları */
+        html.dark-theme table { color: #e2e8f0; }
+        html.dark-theme th { color: #f1f5f9; }
+        html.dark-theme td { border-color: var(--border-ui); }
+        html.dark-theme hr { border-color: var(--border-ui); }
+        html.dark-theme .shadow-sm,
+        html.dark-theme .shadow-lg,
+        html.dark-theme .shadow-xl {
+            box-shadow: 0 8px 24px rgba(0,0,0,.20) !important;
+        }
+        html.dark-theme ::-webkit-scrollbar-thumb { background: #40516a; }
+        html.dark-theme ::-webkit-scrollbar-thumb:hover { background: #60738e; }
+
+        /* Sekmeler: aktif ve pasif durumlar birbirinden net ayrılsın */
+        .nav-btn { transition: color .18s ease, background-color .18s ease, border-color .18s ease; }
+        .nav-btn:not(.bg-slate-900):hover { background-color: rgba(249,115,22,.08); }
+        html.dark-theme .nav-btn:not(.bg-slate-900) { color: #cbd5e1 !important; }
+        html.dark-theme .nav-btn:not(.bg-slate-900):hover {
+            color: #fdba74 !important;
+            background-color: rgba(249,115,22,.12) !important;
+        }
+        .nav-btn.bg-slate-900 { box-shadow: 0 4px 12px rgba(15,23,42,.14); }
+        html.dark-theme .nav-btn.bg-slate-900 {
+            background-color: #26364d !important;
+            color: #fff !important;
+            border-color: #40516a !important;
+        }
+
+        /* Tema düğmesi ve genel etkileşim */
+        #theme-toggle-btn { min-height: 40px; cursor: pointer; }
+        #theme-toggle-btn:hover { border-color: #f97316; }
+        #theme-toggle-btn:active { transform: scale(.97); }
+        .theme-switch-track { flex: 0 0 62px; }
+        .theme-switch-thumb { will-change: transform; }
+        html.dark-theme #theme-toggle-text { color: #e2e8f0 !important; }
+        button:disabled { cursor: not-allowed; opacity: .58; }
+        a { text-underline-offset: 3px; }
+
+        /* Kart hover hareketi dokunmatik cihazlarda kapalı; hareket tercihi korunur */
+        @media (hover: hover) and (pointer: fine) {
+            main section .rounded-2xl:hover {
+                transform: translateY(-1px);
+            }
+        }
+        @media (max-width: 640px) {
+            body { overflow-x: hidden; }
+            #theme-toggle-btn { gap: .35rem; padding-inline: .45rem; }
+            .tab-panel { min-width: 0; }
+            main { min-width: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
@@ -128,7 +373,7 @@
                         </span>
                     </span>
                 </button>
-                <button type="button" id="profile-auth-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+                <button type="button" id="profile-auth-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-orange-600 text-white border border-slate-700 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition-colors">
                     <i data-lucide="log-in" class="w-3.5 h-3.5 text-orange-400"></i>
                     <span id="profile-auth-label">Giriş Yap</span>
                 </button>
@@ -141,35 +386,31 @@
         <aside class="w-full shrink-0">
             <div class="bg-white border border-slate-200/80 rounded-2xl p-2 shadow-sm flex flex-wrap items-center justify-between gap-2">
                 <nav id="main-tab-nav" aria-label="Portal Bölümleri" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                    <button type="button" data-tab="home" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0">
+                    <button type="button" data-tab="home" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white border border-transparent shrink-0">
                         <i data-lucide="newspaper" class="w-4 h-4 text-orange-400"></i>
                         <span>Ana Sayfa</span>
                     </button>
-                    <button type="button" data-tab="games" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 shrink-0">
+                    <button type="button" data-tab="games" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-orange-50 border border-transparent shrink-0">
                         <i data-lucide="gamepad-2" class="w-4 h-4 text-purple-500"></i>
                         <span>Oyunlarla Öğren</span>
                     </button>
-                    <button type="button" data-tab="chat" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 shrink-0">
+                    <button type="button" data-tab="chat" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-orange-50 border border-transparent shrink-0">
                         <i data-lucide="message-square" class="w-4 h-4 text-emerald-500"></i>
                         <span>Sohbet Kanalları</span>
                     </button>
-                    <button type="button" data-tab="mebi-ogm" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 shrink-0">
+                    <button type="button" data-tab="mebi-ogm" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-orange-50 border border-transparent shrink-0">
                         <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-500"></i>
                         <span>MEBİ &amp; OGM</span>
                     </button>
-                    <button type="button" data-tab="workshop" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 shrink-0">
-                        <i data-lucide="cog" class="w-4 h-4 text-orange-500"></i>
-                        <span>Atölye</span>
-                    </button>
-                    <button type="button" id="nav-teacher-btn" data-tab="teacher" class="hidden nav-btn items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 shrink-0">
+                    <button type="button" id="nav-teacher-btn" data-tab="teacher" class="hidden nav-btn items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-transparent shrink-0">
                         <i data-lucide="user-check" class="w-4 h-4 text-amber-600"></i>
                         <span>Öğretmen Paneli</span>
                     </button>
-                    <button type="button" id="nav-profile-btn" data-tab="profile" class="hidden nav-btn items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 shrink-0">
+                    <button type="button" id="nav-profile-btn" data-tab="profile" class="hidden nav-btn items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-transparent shrink-0">
                         <i data-lucide="user-circle" class="w-4 h-4 text-emerald-600"></i>
                         <span>Profilim</span>
                     </button>
-                    <button type="button" id="nav-admin-btn" data-tab="admin" class="hidden nav-btn items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 shrink-0">
+                    <button type="button" id="nav-admin-btn" data-tab="admin" class="hidden nav-btn items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-transparent shrink-0">
                         <i data-lucide="shield-check" class="w-4 h-4 text-orange-600"></i>
                         <span>Admin Paneli</span>
                     </button>
@@ -204,10 +445,6 @@
                             </p>
                         </div>
                         <div class="flex flex-wrap gap-2 shrink-0">
-                            <button type="button" id="quick-workshop-btn" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold flex items-center gap-1.5">
-                                <i data-lucide="cog" class="w-4 h-4"></i>
-                                <span>Atölye</span>
-                            </button>
                             <button type="button" id="quick-games-btn" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold flex items-center gap-1.5">
                                 <i data-lucide="gamepad-2" class="w-4 h-4"></i>
                                 <span>Oyunlarla Öğren</span>
@@ -224,7 +461,7 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h2 class="text-lg font-black text-slate-900">Güncel Okul Haberleri &amp; Duyurular</h2>
-                            <p class="text-xs text-slate-500">Resmi okul duyuruları ve bilgilendirmeler</p>
+                            <p class="text-xs text-slate-500">Sunucudan (/api/portal/bootstrap) aktarılan resmi okul duyuruları</p>
                         </div>
                         <span id="news-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0 Duyuru</span>
                     </div>
@@ -272,12 +509,26 @@
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
                             <h2 class="text-xl font-black text-slate-900">Sınıf ve Grup Sohbet Kanalları</h2>
-                            <p class="text-xs text-slate-500 mt-1">Sınıf ve grup kanalları rol/sınıf erişim kurallarıyla çalışır; Admin tüm kanallara erişir ve mesaj silebilir.</p>
+                            <p class="text-xs text-slate-500 mt-1">Sohbet kanalları yalnızca doğrulanmış oturumlarda (/api/chat/*) açılır ve tarayıcıda kalıcı mesaj tutulmaz.</p>
                         </div>
                         <span id="chat-accessible-count" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">0 Kanal Açık</span>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Giriş Yapmamış Kullanıcı Kilit Ekranı -->
+                    <div id="chat-auth-lock" class="rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center space-y-3">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-500/10 text-orange-600 flex items-center justify-center">
+                            <i data-lucide="lock" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900">Sohbet Kanalları Giriş Gerektirir</h3>
+                        <p class="text-xs text-slate-600 max-w-md mx-auto">Sınıf ve grup kanallarını görüntülemek, dosya yüklemek ve mesajlaşmak için okul hesabınızla giriş yapın.</p>
+                        <button type="button" id="chat-open-login-btn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="log-in" class="w-4 h-4 text-orange-400"></i>
+                            <span>Giriş Yap</span>
+                        </button>
+                    </div>
+
+                    <!-- Giriş Yapmış Kullanıcı Sohbet Alanı -->
+                    <div id="chat-authenticated-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <div id="chat-channels-list" class="lg:col-span-4 space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
 
                         <div class="lg:col-span-8 rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between min-h-[420px] gap-4">
@@ -293,6 +544,7 @@
                             </div>
 
                             <div class="space-y-2 pt-2 border-t border-slate-200">
+                                <!-- Seçilen Fotoğraf Önizleme -->
                                 <div id="chat-photo-preview-bar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <img id="chat-photo-preview-img" src="https://placehold.co/64x64/0f172a/38bdf8?text=IMG" alt="Seçilen Fotoğraf" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
@@ -300,12 +552,38 @@
                                     </div>
                                     <button type="button" id="chat-clear-photo-btn" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-extrabold shrink-0">Kaldır</button>
                                 </div>
-                                <form id="chat-message-form" class="flex items-center gap-2">
-                                    <label title="Fotoğraf Ekle" class="cursor-pointer px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0">
-                                        <i data-lucide="image" class="w-4 h-4 text-sky-600"></i>
-                                        <span class="hidden sm:inline">Fotoğraf</span>
-                                        <input type="file" id="chat-photo-input" accept="image/png,image/jpeg,image/webp" class="hidden">
-                                    </label>
+
+                                <!-- Seçilen PDF Önizleme -->
+                                <div id="chat-pdf-preview-bar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <div class="w-9 h-9 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+                                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                                        </div>
+                                        <span id="chat-pdf-preview-name" class="text-[11px] font-bold text-slate-700 truncate">PDF seçildi</span>
+                                    </div>
+                                    <button type="button" id="chat-clear-pdf-btn" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-extrabold shrink-0">Kaldır</button>
+                                </div>
+
+                                <form id="chat-message-form" class="relative flex items-center gap-2">
+                                    <!-- İki Seçenekli Dosya Yükle Menüsü (Fotoğraf / PDF) -->
+                                    <div class="relative shrink-0">
+                                        <button type="button" id="chat-file-upload-btn" aria-expanded="false" class="px-3 py-2.5 rounded-xl bg-white hover:bg-orange-50 hover:text-orange-600 hover:border-orange-300 text-slate-700 border border-slate-200 text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors">
+                                            <span>📎 Dosya Yükle</span>
+                                        </button>
+                                        <div id="chat-upload-tabs-popover" class="hidden origin-zoom-panel absolute bottom-12 left-0 w-44 rounded-2xl bg-white border border-slate-200 shadow-xl p-1.5 space-y-1 z-30">
+                                            <label class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-orange-50 hover:text-orange-600 text-xs font-bold text-slate-700 cursor-pointer transition-colors">
+                                                <i data-lucide="image" class="w-4 h-4 text-sky-600"></i>
+                                                <span>Fotoğraf (Max 2MB)</span>
+                                                <input type="file" id="chat-photo-input" accept="image/png,image/jpeg,image/webp" class="hidden">
+                                            </label>
+                                            <label class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-orange-50 hover:text-orange-600 text-xs font-bold text-slate-700 cursor-pointer transition-colors">
+                                                <i data-lucide="file-text" class="w-4 h-4 text-rose-600"></i>
+                                                <span>PDF (Max 15MB)</span>
+                                                <input type="file" id="chat-pdf-input" accept="application/pdf" class="hidden">
+                                            </label>
+                                        </div>
+                                    </div>
+
                                     <input type="text" id="chat-message-input" maxlength="1000" placeholder="Kanala mesaj yazın..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
                                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0">
                                         <i data-lucide="send" class="w-3.5 h-3.5"></i>
@@ -352,147 +630,18 @@
                 </div>
             </section>
 
-            <!-- 5. ATÖLYE (4 SINIF/ALAN + AKILLI TAHTA) -->
-            <section id="tab-workshop" class="hidden tab-panel space-y-5">
-                <div class="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-5">
-                    <div>
-                        <h2 class="text-xl font-black text-slate-900">Atölye &amp; Derslik Alanları</h2>
-                        <p class="text-xs text-slate-500">Derslik 1, Derslik 2, Teknik Resim ve Derslik 3 alanları ile akıllı tahta çalışma alanı.</p>
-                    </div>
-                    <div id="workshop-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-                    <!-- Akıllı Tahta Çalışma Alanı -->
-                    <div class="pt-4 border-t border-slate-200 space-y-4">
-                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                            <div>
-                                <h3 class="text-base font-black text-slate-900">Akıllı Tahta Çalışma Alanı</h3>
-                                <p class="text-xs text-slate-500">PDF ders föyü yüklenir, kalem/fosforlu/silgi, zemin seçimi ve tam ekran modunda işlenir.</p>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
-                                    <i data-lucide="file-plus" class="w-4 h-4"></i>
-                                    <span>PDF Yükle</span>
-                                    <input type="file" id="pdf-upload-input" accept="application/pdf" class="hidden">
-                                </label>
-                                <button type="button" id="board-fullscreen-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
-                                    <i data-lucide="maximize-2" class="w-4 h-4 text-orange-400"></i>
-                                    <span>Tam Ekran</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <button type="button" id="tool-pen" data-tool="pen" class="board-tool-btn px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
-                                    <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
-                                    <span>Kalem</span>
-                                </button>
-                                <button type="button" id="tool-highlighter" data-tool="highlighter" class="board-tool-btn px-3 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5">
-                                    <i data-lucide="highlighter" class="w-3.5 h-3.5 text-amber-500"></i>
-                                    <span>Fosforlu</span>
-                                </button>
-                                <button type="button" id="tool-eraser" data-tool="eraser" class="board-tool-btn px-3 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5">
-                                    <i data-lucide="eraser" class="w-3.5 h-3.5 text-rose-500"></i>
-                                    <span>Silgi</span>
-                                </button>
-                                <button type="button" id="board-clear-btn" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                    <span>Tahtayı Temizle</span>
-                                </button>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-1 bg-white border border-slate-200 rounded-xl p-1">
-                                <button type="button" id="surface-btn-empty" data-surface="empty" class="board-surface-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold">Boş Tahta</button>
-                                <button type="button" id="surface-btn-white" data-surface="white" class="board-surface-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-extrabold">Beyaz Tahta</button>
-                                <button type="button" id="surface-btn-black" data-surface="black" class="board-surface-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold">Kara Tahta</button>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" data-color="#ef4444" aria-label="Kırmızı" class="board-color-btn w-6 h-6 rounded-full bg-red-500 border-2 border-white shadow"></button>
-                                    <button type="button" data-color="#2563eb" aria-label="Mavi" class="board-color-btn w-6 h-6 rounded-full bg-blue-600 border-2 border-white shadow"></button>
-                                    <button type="button" data-color="#16a34a" aria-label="Yeşil" class="board-color-btn w-6 h-6 rounded-full bg-green-600 border-2 border-white shadow"></button>
-                                    <button type="button" data-color="#f59e0b" aria-label="Turuncu" class="board-color-btn w-6 h-6 rounded-full bg-amber-500 border-2 border-white shadow"></button>
-                                    <button type="button" data-color="#ffffff" aria-label="Beyaz" class="board-color-btn w-6 h-6 rounded-full bg-white border-2 border-slate-300 shadow"></button>
-                                    <button type="button" data-color="#0f172a" aria-label="Siyah" class="board-color-btn w-6 h-6 rounded-full bg-slate-900 border-2 border-white shadow"></button>
-                                </div>
-                                <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
-                                    <span class="text-[11px] font-bold text-slate-600">Kalınlık</span>
-                                    <input type="range" id="board-size-range" min="1" max="28" value="4" aria-label="Kalem Kalınlığı" class="w-20 sm:w-24 cursor-pointer">
-                                    <span id="board-size-label" class="text-[11px] font-extrabold text-sky-600 w-7 text-right tabular-nums">4px</span>
-                                </div>
-                                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2 py-1">
-                                    <button type="button" id="pdf-prev-btn" aria-label="Önceki Sayfa" class="p-1 hover:bg-slate-100 rounded-lg text-slate-700">
-                                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                                    </button>
-                                    <span id="pdf-page-indicator" class="text-[11px] font-extrabold text-slate-700 px-1.5 tabular-nums">Boş Tahta</span>
-                                    <button type="button" id="pdf-next-btn" aria-label="Sonraki Sayfa" class="p-1 hover:bg-slate-100 rounded-lg text-slate-700">
-                                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                                    </button>
-                                    <div id="pdf-page-jump-box" class="hidden flex items-center gap-1 pl-1.5 ml-0.5 border-l border-slate-200">
-                                        <input type="number" id="pdf-jump-input" min="1" placeholder="#" class="w-11 px-1.5 py-0.5 rounded-md border border-slate-200 bg-white text-[11px] font-extrabold text-slate-800 text-center tabular-nums">
-                                        <button type="button" id="pdf-jump-btn" class="px-2 py-0.5 rounded-md bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-extrabold">Aç</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="board-canvas-wrapper" class="relative w-full h-[460px] sm:h-[540px] rounded-2xl border-2 border-dashed border-slate-300 bg-white overflow-hidden select-none touch-none">
-                            <canvas id="pdf-render-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-                            <canvas id="draw-overlay-canvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
-                            <div id="board-empty-hint" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center p-6">
-                                <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-600 flex items-center justify-center mb-2">
-                                    <i data-lucide="pen-tool" class="w-6 h-6"></i>
-                                </div>
-                                <p id="board-hint-title" class="text-sm font-extrabold text-slate-700">Akıllı Tahta Hazır (Beyaz Tahta)</p>
-                                <p id="board-hint-desc" class="text-xs text-slate-500 max-w-md mt-1">PDF ders föyü yükleyebilir veya seçili tahta zemininde kalem ve silgi ile çalışabilirsiniz.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tam Ekran Tahta Overlay -->
-                <div id="pdf-fullscreen-overlay" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col md:flex-row select-none">
-                    <aside class="w-full md:w-72 shrink-0 bg-slate-900 border-b md:border-b-0 md:border-r border-slate-800 p-4 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3">
-                        <div class="flex md:flex-col items-center md:items-stretch gap-3">
-                            <span class="hidden md:block text-xs font-black uppercase tracking-wider text-sky-400">PDF Kalem Menüsü</span>
-                            <div class="hidden md:block space-y-1.5">
-                                <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
-                                    <span>Kalem Kalınlığı</span>
-                                    <span id="fs-board-size-label" class="text-sky-400 font-extrabold tabular-nums">4px</span>
-                                </div>
-                                <input type="range" id="fs-board-size-range" min="1" max="28" value="4" class="fs-range-slider w-full cursor-pointer">
-                            </div>
-                            <button type="button" id="fs-clear-btn" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">Çizimi Temizle</button>
-                        </div>
-                        <button type="button" id="fs-exit-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Tam Ekrandan Çık</button>
-                    </aside>
-                    <div id="fs-board-stage" class="relative flex-1 w-full h-full bg-white overflow-hidden touch-none">
-                        <canvas id="fs-pdf-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-                        <canvas id="fs-draw-canvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 6. ÖĞRETMEN PANELİ -->
+            <!-- 5. ÖĞRETMEN PANELİ -->
             <section id="tab-teacher" class="hidden tab-panel space-y-5">
                 <div class="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-5">
                     <div class="flex items-center justify-between gap-3">
                         <div>
                             <h2 class="text-xl font-black text-slate-900">Öğretmen Paneli</h2>
-                            <p class="text-xs text-slate-500">Sınıf ve grup sohbet kanalları ile atölye/akıllı tahta araçlarına hızlı erişim.</p>
+                            <p class="text-xs text-slate-500">Yetkili sınıf ve grup sohbet kanallarına hızlı erişim.</p>
                         </div>
                         <button type="button" class="logout-action-btn px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Çıkış Yap</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <button type="button" onclick="switchTab('workshop')" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 text-left hover:border-orange-400">
-                            <div class="w-9 h-9 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center mb-3">
-                                <i data-lucide="cog" class="w-4 h-4"></i>
-                            </div>
-                            <h3 class="text-sm font-black text-slate-900">Atölye &amp; Akıllı Tahta</h3>
-                            <p class="text-xs text-slate-600 mt-1">Derslik 1, Derslik 2, Teknik Resim, Derslik 3 ve PDF tahta alanı.</p>
-                        </button>
-                        <button type="button" onclick="switchTab('chat')" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 text-left hover:border-emerald-400">
+                        <button type="button" id="teacher-chat-shortcut" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 text-left hover:border-emerald-400">
                             <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-3">
                                 <i data-lucide="message-square" class="w-4 h-4"></i>
                             </div>
@@ -503,73 +652,35 @@
                 </div>
             </section>
 
-            <!-- 7. ADMİN PANELİ -->
+            <!-- 6. ADMİN PANELİ -->
             <section id="tab-admin" class="hidden tab-panel space-y-5">
                 <div class="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-xl font-black text-slate-900">SATSO MTAL Admin Kontrol Merkezi</h2>
-                            <p class="text-xs text-slate-500">Kullanıcı &amp; rol yönetimi, duyurular, atölye düzenlemeleri, sohbet kanalları ve denetim kayıtları.</p>
+                            <p class="text-xs text-slate-500">Yönetim işlemleri sunucu doğrulamalı (/api/admin/*) yetkili oturumlarla çalışır.</p>
                         </div>
                         <button type="button" class="logout-action-btn px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Çıkış Yap</button>
                     </div>
 
-                    <!-- Kullanıcı Oluşturma -->
-                    <form id="admin-create-user-form" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
-                        <h3 class="text-sm font-black text-slate-900">Yeni Kullanıcı Oluştur &amp; Rol/Sınıf Ata</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <input type="text" id="admin-new-username" required placeholder="Kullanıcı Adı (min 3 karakter)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
-                            <input type="password" id="admin-new-password" required placeholder="Parola (en az 6 karakter)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
-                            <select id="admin-new-class" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
-                                <option value="">Sınıf Seçin (Opsiyonel)</option>
-                            </select>
-                        </div>
+                    <form id="admin-add-news-form" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
+                        <h3 class="text-sm font-black text-slate-900">Yeni Duyuru Yayınla</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <input type="text" id="admin-new-displayname" placeholder="Görünen Ad (Opsiyonel)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
-                            <input type="text" id="admin-new-bio" placeholder="Kısa Not / Açıklama (Opsiyonel)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+                            <input type="text" id="admin-news-title" required placeholder="Duyuru Başlığı" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+                            <input type="text" id="admin-news-category" required placeholder="Kategori (örn: Duyuru, Okul)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
                         </div>
-                        <div id="admin-new-roles-box" class="flex flex-wrap gap-1.5 pt-1"></div>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">Kullanıcıyı Kaydet</button>
+                        <textarea id="admin-news-summary" rows="2" required placeholder="Duyuru Özeti" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"></textarea>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">Duyuruyu Yayınla</button>
                     </form>
 
-                    <!-- Kayıtlı Kullanıcılar -->
                     <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
-                        <h3 class="text-sm font-black text-slate-900">Kayıtlı Kullanıcılar, Roller ve Sınıflar</h3>
-                        <div id="admin-users-list" class="space-y-2.5"></div>
-                    </div>
-
-                    <!-- Duyuru Yayınlama & Yönetimi -->
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-4">
-                        <form id="admin-add-news-form" class="space-y-3">
-                            <h3 class="text-sm font-black text-slate-900">Yeni Duyuru Yayınla</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <input type="text" id="admin-news-title" required placeholder="Duyuru Başlığı" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
-                                <input type="text" id="admin-news-category" required placeholder="Kategori (örn: Duyuru, Atölye)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
-                            </div>
-                            <textarea id="admin-news-summary" rows="2" required placeholder="Duyuru Özeti" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"></textarea>
-                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">Duyuruyu Yayınla</button>
-                        </form>
-                        <div class="space-y-2 pt-2 border-t border-slate-200">
-                            <h4 class="text-xs font-black text-slate-800">Mevcut Duyurular</h4>
-                            <div id="admin-news-list" class="space-y-2"></div>
-                        </div>
-                    </div>
-
-                    <!-- Atölye Alanlarını Düzenle -->
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
-                        <h3 class="text-sm font-black text-slate-900">Atölye Alanlarını Düzenle (Derslik 1, Derslik 2, Teknik Resim, Derslik 3)</h3>
-                        <div id="admin-workshops-list" class="space-y-2.5"></div>
-                    </div>
-
-                    <!-- Denetim Kayıtları -->
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
-                        <h3 class="text-sm font-black text-slate-900">Son Denetim Kayıtları (Audit Log)</h3>
-                        <div id="admin-audit-list" class="space-y-1.5 max-h-64 overflow-y-auto text-xs"></div>
+                        <h3 class="text-sm font-black text-slate-900">Kayıtlı Kullanıcılar</h3>
+                        <div id="admin-users-list" class="space-y-2 text-xs"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- 8. PROFİLİM -->
+            <!-- 7. PROFİLİM -->
             <section id="tab-profile" class="hidden tab-panel space-y-5">
                 <div class="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
@@ -579,8 +690,8 @@
                                 <h2 id="profile-heading-name" class="text-xl font-black text-slate-900">Kullanıcı Profili</h2>
                                 <p id="profile-heading-username" class="text-xs font-semibold text-slate-500">@kullanici</p>
                                 <div id="profile-roles-badges" class="flex flex-wrap gap-1.5 pt-1"></div>
-                                <label class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">
-                                    <span>Fotoğraf Yükle</span>
+                                <label class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-600 text-[11px] font-bold text-slate-700 cursor-pointer transition-colors">
+                                    <span>Fotoğraf Yükle (Max 2MB)</span>
                                     <input type="file" id="profile-avatar-input" accept="image/png,image/jpeg,image/webp" class="hidden">
                                 </label>
                             </div>
@@ -611,7 +722,14 @@
     </div>
 
     <footer class="mt-12 bg-white border-t border-slate-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col items-center justify-center gap-2 text-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col items-center justify-center gap-3 text-center">
+            <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold text-slate-500">
+                <button type="button" data-legal="kvkk" class="legal-open-btn hover:text-orange-600 underline-offset-2 hover:underline">KVKK Aydınlatma Metni</button>
+                <span>•</span>
+                <button type="button" data-legal="privacy" class="legal-open-btn hover:text-orange-600 underline-offset-2 hover:underline">Gizlilik Politikası</button>
+                <span>•</span>
+                <button type="button" data-legal="rules" class="legal-open-btn hover:text-orange-600 underline-offset-2 hover:underline">Kullanım &amp; Sohbet Kuralları</button>
+            </div>
             <div class="px-5 py-2 rounded-full bg-slate-900 border border-sky-500/40">
                 <span class="text-xs font-extrabold tracking-wide text-sky-400">Developed by <a href="https://guns.lol/k4rex" target="_blank" rel="noopener noreferrer" class="underline">k4rex</a></span>
             </div>
@@ -621,7 +739,7 @@
 
     <!-- Giriş Modalı -->
     <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 shadow-xl space-y-4">
+        <div id="auth-modal-card" class="origin-zoom-panel w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-black text-slate-900">Hesap Girişi</h3>
                 <button type="button" id="close-auth-modal-btn" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
@@ -631,15 +749,28 @@
             <form id="login-form" class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kullanıcı Adı</label>
-                    <input type="text" id="login-username" required placeholder="Örn: Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+                    <input type="text" id="login-username" required placeholder="Kullanıcı adınız" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Parola</label>
                     <input type="password" id="login-password" required placeholder="Parolanız" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
                 </div>
                 <p id="login-error-msg" class="hidden text-xs font-bold text-rose-600"></p>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">Giriş Yap</button>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-extrabold transition-colors">Giriş Yap</button>
             </form>
+        </div>
+    </div>
+
+    <!-- Yasal Bilgilendirme Modalı (KVKK / Gizlilik / Kurallar) -->
+    <div id="legal-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="legal-modal-card" class="origin-zoom-panel w-full max-w-lg rounded-2xl bg-white border border-slate-200 p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="legal-modal-title" class="text-base font-black text-slate-900">Yasal Bilgilendirme</h3>
+                <button type="button" id="close-legal-modal-btn" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="legal-modal-body" class="text-xs text-slate-600 leading-relaxed space-y-2 max-h-80 overflow-y-auto pr-1"></div>
         </div>
     </div>
 
@@ -648,176 +779,65 @@
     </div>
 
     <script>
-        const ASSIGNABLE_ROLES = [
-            "Öğrenci", "Sınıf Başkanı", "Sınıf Yardımcısı",
-            "Eşit Ağırlık", "Sayısal", "Staj Öğrencisi", "YKS Grup",
-            "Öğretmen", "Müdür", "Müdür Yardımcısı", "Atölye Öğretmeni", "Rehber Öğretmeni",
-            "Admin", "Developer", "Manager"
-        ];
+        /*
+         * SECURITY BOUNDARY:
+         * This file is a browser client, not the security boundary. The server must
+         * independently enforce authentication, authorization on EVERY endpoint and
+         * WebSocket subscription, CSRF token validation, secure HttpOnly/SameSite
+         * session cookies, rate limits, upload content inspection/storage isolation,
+         * parameterized SQL, output encoding, and security response headers.
+         * Client-side role checks and file checks are UX safeguards only.
+         */
+        const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
+        const MAX_PDF_BYTES = 15 * 1024 * 1024;  // 15 MB
+
+        const TAB_ORDER = ["home", "games", "chat", "mebi-ogm", "teacher", "profile", "admin"];
+        let activeTabKey = "home";
 
         const HIGH_CONTROL_ROLES = new Set(["Admin", "Developer", "Manager"]);
-        const STAFF_ROLES = new Set(["Öğretmen", "Müdür", "Müdür Yardımcısı", "Atölye Öğretmeni", "Rehber Öğretmeni"]);
+        const STAFF_ROLES = new Set(["Öğretmen", "Müdür", "Müdür Yardımcısı", "Rehber Öğretmeni"]);
 
-        // Atölye bünyesindeki 4 sınıf / alan
-        const WORKSHOP_SPACES = [
-            {
-                id: "derslik-1",
-                area: "Derslik 1",
-                teachers: "Atölye Öğretmeni",
-                classesToday: ["Derslik 1"],
-                status: "Aktif"
+        const LEGAL_CONTENT = {
+            kvkk: {
+                title: "KVKK Aydınlatma Metni",
+                paragraphs: [
+                    "6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında SATSO MTAL Portalı üzerinde işlenen kullanıcı adı, sınıf/alan bilgisi ve oturum kayıtları yalnızca eğitim öğretim faaliyetlerinin yürütülmesi ve yetkilendirme amacıyla kullanılır.",
+                    "Tarayıcı tarafında kalıcı sohbet mesajı, parola veya hassas kullanıcı verisi saklanmaz; çıkış yapıldığında geçici oturum verileri anında temizlenir."
+                ]
             },
-            {
-                id: "derslik-2",
-                area: "Derslik 2",
-                teachers: "Atölye Öğretmeni",
-                classesToday: ["Derslik 2"],
-                status: "Aktif"
+            privacy: {
+                title: "Gizlilik Politikası",
+                paragraphs: [
+                    "Portal yalnızca oturum güvenliği ve tema tercihi (Aydınlık/Karanlık) için gerekli temel çerez ve yerel tercihleri kullanır.",
+                    "Fotoğraf yüklemeleri en fazla 2 MB (PNG/JPEG/WebP), PDF yüklemeleri en fazla 15 MB ile sınırlandırılmıştır."
+                ]
             },
-            {
-                id: "teknik-resim",
-                area: "Teknik Resim",
-                teachers: "Atölye Öğretmeni",
-                classesToday: ["Teknik Resim"],
-                status: "Aktif"
-            },
-            {
-                id: "derslik-3",
-                area: "Derslik 3",
-                teachers: "Atölye Öğretmeni",
-                classesToday: ["Derslik 3"],
-                status: "Aktif"
+            rules: {
+                title: "Kullanım & Sohbet Kuralları",
+                paragraphs: [
+                    "Sohbet kanallarında okul disiplinine uygun, saygılı ve yalnızca eğitim odaklı paylaşımlar yapılmalıdır.",
+                    "Zararlı içerik, kişisel veri ihlali veya telif hakkına aykırı dosya paylaşımı kesinlikle yasaktır."
+                ]
             }
-        ];
-
-        function buildDefaultChannels(spacesList) {
-            const roomCh = (spacesList || WORKSHOP_SPACES).map((s, idx) => ({
-                id: 100 + idx + 1,
-                slug: "space-" + s.area.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                name: `${s.area} Sohbeti`,
-                channel_type: "class",
-                class_id: idx + 1,
-                required_role_name: s.area,
-                description: `${s.area} sohbet kanalı`
-            }));
-            const groupCh = [
-                { id: 201, slug: "group-yks", name: "YKS Grup Sohbeti", channel_type: "group", class_id: null, required_role_name: "YKS Grup", description: "YKS hazırlık grup sohbeti" },
-                { id: 202, slug: "group-stajyerler", name: "Stajyerler Grubu", channel_type: "group", class_id: null, required_role_name: "Staj Öğrencisi", description: "Stajyerler özel grubu" },
-                { id: 203, slug: "group-esit-agirlik", name: "Eşit Ağırlık Grubu", channel_type: "group", class_id: null, required_role_name: "Eşit Ağırlık", description: "Eşit Ağırlık grup sohbeti" },
-                { id: 204, slug: "group-sayisal", name: "Sayısal Grubu", channel_type: "group", class_id: null, required_role_name: "Sayısal", description: "Sayısal grup sohbeti" }
-            ];
-            return [...roomCh, ...groupCh];
-        }
-
-        // Yerleşik şifreli Admin / Admin1234 hesabı
-        const BUILTIN_ADMIN_USERNAME = "admin";
-        const BUILTIN_ADMIN_PASSWORD = "Admin1234";
-        const BUILTIN_ADMIN_USER = {
-            id: 0,
-            username: "Admin",
-            displayName: "Admin",
-            mustChangePassword: false,
-            mfaEnabled: false,
-            roles: ["Ziyaretçi", "Admin", "Developer", "Manager"],
-            classes: WORKSHOP_SPACES.map(s => s.area),
-            permissions: ["portal.read", "chat.use", "chat.moderate", "users.manage", "announcements.manage", "audit.read", "workshops.manage"],
-            isHighControl: true,
-            isTeacherPanel: true,
-            bio: "Yerleşik Yönetici Hesabı — Tam Yetkili Sistem Yöneticisi",
-            avatarFileId: null
         };
 
-        const STORAGE_KEY = "satso_portal_clean_state_v1";
-
-        function loadLocalState() {
-            const fallback = {
-                announcements: [],
-                workshops: WORKSHOP_SPACES,
-                users: [],
-                messagesByChannel: {},
-                auditLogs: [],
-                activeSessionUser: null
-            };
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return fallback;
-                const parsed = JSON.parse(raw);
-                return {
-                    announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
-                    workshops: Array.isArray(parsed.workshops) && parsed.workshops.length ? parsed.workshops : WORKSHOP_SPACES,
-                    users: Array.isArray(parsed.users) ? parsed.users : [],
-                    messagesByChannel: parsed.messagesByChannel && typeof parsed.messagesByChannel === "object" ? parsed.messagesByChannel : {},
-                    auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
-                    activeSessionUser: parsed.activeSessionUser || null
-                };
-            } catch (_e) {
-                return fallback;
-            }
-        }
-
-        function saveLocalState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    announcements: localState.announcements,
-                    workshops: localState.workshops,
-                    users: localState.users,
-                    messagesByChannel: localState.messagesByChannel,
-                    auditLogs: localState.auditLogs,
-                    activeSessionUser: localState.activeSessionUser
-                }));
-            } catch (_e) {}
-        }
-
-        function pushAudit(action, actorUsername, detailsText = "") {
-            localState.auditLogs.unshift({
-                id: Date.now() + Math.floor(Math.random() * 1000),
-                action,
-                actor_username: actorUsername || "sistem",
-                details: detailsText,
-                created_at: new Date().toISOString()
-            });
-            localState.auditLogs = localState.auditLogs.slice(0, 80);
-            saveLocalState();
-        }
-
-        async function sha256Hex(plainText) {
-            if (window.crypto && window.crypto.subtle) {
-                const buf = new TextEncoder().encode(String(plainText));
-                const digest = await window.crypto.subtle.digest("SHA-256", buf);
-                return "sha256:" + Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-            }
-            let h = 0x811c9dc5;
-            const s = String(plainText);
-            for (let i = 0; i < s.length; i++) {
-                h ^= s.charCodeAt(i);
-                h = Math.imul(h, 0x01000193);
-            }
-            return "fnv1a:" + (h >>> 0).toString(16);
-        }
-
-        let localState = loadLocalState();
+        // Sunucudan gelen gerçek veriler & geçici bellek durumu
         let currentUser = null;
-        let backendAvailable = false;
-        let portalData = {
-            announcements: localState.announcements,
-            workshops: localState.workshops
-        };
-        let adminOverview = {
-            users: localState.users,
-            classes: localState.workshops,
-            roles: ASSIGNABLE_ROLES.map((name, id) => ({ id: id + 1, name })),
-            auditLogs: localState.auditLogs
-        };
-        let chatChannels = buildDefaultChannels(localState.workshops);
+        let portalData = { announcements: [] };
+        let memoryMessagesByChannel = {};
+        let chatChannels = [];
         let activeChannelId = null;
         let pendingChatPhotoDataUrl = null;
         let pendingChatPhotoName = null;
-        let selectedCreateUserRoles = new Set(["Ziyaretçi", "Öğrenci"]);
+        let pendingChatPdfFile = null;
         let wsSocket = null;
 
         function getCsrfToken() {
-            const match = (document.cookie || "").split(";").map(c => c.trim()).find(c => c.startsWith("satso_csrf="));
-            return match ? decodeURIComponent(match.split("=").slice(1).join("=")) : "";
+            const cookie = (document.cookie || "").split(";").map(c => c.trim())
+                .find(c => c.startsWith("satso_csrf="));
+            if (!cookie) return "";
+            try { return decodeURIComponent(cookie.slice("satso_csrf=".length)); }
+            catch (_err) { return ""; }
         }
 
         function hasBackendOrigin() {
@@ -825,23 +845,66 @@
         }
 
         async function apiFetch(url, options = {}) {
-            if (!hasBackendOrigin() && String(url).startsWith("/")) {
-                return new Response(JSON.stringify({ error: "Yerel mod" }), {
-                    status: 503,
-                    headers: { "Content-Type": "application/json" }
+            if (!hasBackendOrigin()) {
+                return new Response(JSON.stringify({ error: "API bağlantısı için HTTP/HTTPS sunucu ortamı gereklidir." }), {
+                    status: 503, headers: { "Content-Type": "application/json" }
                 });
             }
+
+            // Kimlik bilgileri yalnızca aynı origin'e gönderilir.
+            let target;
+            try { target = new URL(url, window.location.origin); }
+            catch (_err) { throw new TypeError("Geçersiz API adresi."); }
+            if (target.origin !== window.location.origin) {
+                throw new TypeError("Güvenlik nedeniyle farklı bir origin'e oturum bilgisi gönderilemez.");
+            }
+
             const headers = new Headers(options.headers || {});
             const method = (options.method || "GET").toUpperCase();
             if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
                 const csrf = getCsrfToken();
-                if (csrf) headers.set("X-CSRF-Token", csrf);
+                if (!csrf) throw new Error("CSRF belirteci bulunamadı. Sayfayı yenileyip tekrar deneyin.");
+                headers.set("X-CSRF-Token", csrf);
             }
-            return fetch(url, {
-                ...options,
-                headers,
-                credentials: "same-origin"
-            });
+            if (!headers.has("Accept")) headers.set("Accept", "application/json");
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 20000);
+            try {
+                return await fetch(target.pathname + target.search, {
+                    ...options, method, headers, credentials: "same-origin",
+                    cache: "no-store", redirect: "error", signal: options.signal || controller.signal
+                });
+            } finally { clearTimeout(timeout); }
+        }
+
+        function sanitizeClientDataOnLogout() {
+            currentUser = null;
+            chatChannels = [];
+            activeChannelId = null;
+            memoryMessagesByChannel = {};
+            pendingChatPhotoDataUrl = null;
+            pendingChatPhotoName = null;
+            pendingChatPdfFile = null;
+            if (wsSocket) {
+                try { wsSocket.close(); } catch (_e) {}
+                wsSocket = null;
+            }
+            try {
+                sessionStorage.clear();
+                const savedTheme = localStorage.getItem("satso_theme");
+                localStorage.clear();
+                if (savedTheme) localStorage.setItem("satso_theme", savedTheme);
+            } catch (_e) {}
+        }
+
+        function isAllowedImageFile(file) {
+            return Boolean(file && ["image/png", "image/jpeg", "image/webp"].includes(file.type) &&
+                file.size > 0 && file.size <= MAX_IMAGE_BYTES);
+        }
+
+        function isAllowedPdfFile(file) {
+            return Boolean(file && file.type === "application/pdf" &&
+                file.size > 0 && file.size <= MAX_PDF_BYTES);
         }
 
         function showToast(text) {
@@ -862,82 +925,170 @@
         }
 
         function applyTheme(theme) {
-            const isDark = theme === "dark";
+            const normalizedTheme = theme === "dark" ? "dark" : "light";
+            const isDark = normalizedTheme === "dark";
             document.documentElement.classList.toggle("dark-theme", isDark);
+            document.documentElement.dataset.theme = normalizedTheme;
             const btn = document.getElementById("theme-toggle-btn");
             const text = document.getElementById("theme-toggle-text");
             const icon = document.getElementById("theme-toggle-icon");
             if (btn) btn.setAttribute("aria-checked", isDark ? "true" : "false");
             if (text) text.textContent = isDark ? "Karanlık" : "Aydınlık";
             if (icon) icon.setAttribute("data-lucide", isDark ? "moon" : "sun");
-            try { localStorage.setItem("satso_theme", theme); } catch (_e) {}
+            try { localStorage.setItem("satso_theme", normalizedTheme); } catch (_e) {}
             if (typeof lucide !== "undefined") lucide.createIcons();
         }
 
-        function canUserAccessChannel(user, ch) {
-            if (!user) return false;
-            if (user.isHighControl) return true;
-            const userRoles = new Set(user.roles || []);
-            const userClasses = new Set(user.classes || []);
-            if (ch.channel_type === "class") {
-                if (user.isTeacherPanel) return true;
-                return userClasses.has(ch.required_role_name) || userRoles.has(ch.required_role_name);
+        function setZoomOriginFromEvent(targetEl, ev) {
+            if (!targetEl) return;
+            targetEl.classList.remove("is-closing");
+            const rect = targetEl.getBoundingClientRect();
+            const clientX = ev && typeof ev.clientX === "number" && ev.clientX > 0 ? ev.clientX : rect.left + rect.width / 2;
+            const clientY = ev && typeof ev.clientY === "number" && ev.clientY > 0 ? ev.clientY : rect.top + rect.height / 2;
+            const ox = Math.max(8, Math.min(rect.width - 8, clientX - rect.left));
+            const oy = Math.max(8, Math.min(rect.height - 8, clientY - rect.top));
+            targetEl.style.setProperty("--origin-x", `${ox}px`);
+            targetEl.style.setProperty("--origin-y", `${oy}px`);
+            targetEl.classList.remove("origin-zoom-panel");
+            void targetEl.offsetWidth;
+            targetEl.classList.add("origin-zoom-panel");
+        }
+
+        function animateCloseElement(elToClose, onAfterClose = null, backdropEl = null) {
+            if (!elToClose) {
+                if (backdropEl) backdropEl.classList.add("hidden");
+                if (typeof onAfterClose === "function") onAfterClose();
+                return;
             }
-            return userRoles.has(ch.required_role_name) || user.isTeacherPanel;
+            if (elToClose.dataset.closing === "true") return;
+            elToClose.dataset.closing = "true";
+            elToClose.classList.remove("origin-zoom-panel");
+            elToClose.classList.add("is-closing");
+            let finished = false;
+            const finishClose = () => {
+                if (finished) return;
+                finished = true;
+                clearTimeout(fallbackTimer);
+                elToClose.removeEventListener("animationend", onAnimEnd);
+                elToClose.classList.add("hidden");
+                elToClose.classList.remove("is-closing");
+                elToClose.classList.add("origin-zoom-panel");
+                elToClose.dataset.closing = "false";
+                if (backdropEl) backdropEl.classList.add("hidden");
+                if (typeof onAfterClose === "function") onAfterClose();
+            };
+            const onAnimEnd = (e) => {
+                if (e.target === elToClose && e.animationName === "originZoomOut") finishClose();
+            };
+            elToClose.addEventListener("animationend", onAnimEnd);
+            const fallbackTimer = setTimeout(finishClose, 230);
+        }
+
+        function openAuthModal(ev = null) {
+            document.getElementById("login-error-msg")?.classList.add("hidden");
+            const modal = document.getElementById("auth-modal");
+            const card = document.getElementById("auth-modal-card");
+            if (!modal || !card) return;
+            modal.classList.remove("hidden");
+            setZoomOriginFromEvent(card, ev);
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+
+        function toggleChatUploadPopover(forceState = null, ev = null) {
+            const pop = document.getElementById("chat-upload-tabs-popover");
+            const btn = document.getElementById("chat-file-upload-btn");
+            if (!pop || !btn) return;
+            const isCurrentlyOpen = !pop.classList.contains("hidden") && pop.dataset.closing !== "true";
+            const shouldOpen = forceState !== null ? Boolean(forceState) : !isCurrentlyOpen;
+            if (shouldOpen) {
+                pop.classList.remove("hidden");
+                btn.setAttribute("aria-expanded", "true");
+                setZoomOriginFromEvent(pop, ev);
+                if (typeof lucide !== "undefined") lucide.createIcons();
+            } else {
+                btn.setAttribute("aria-expanded", "false");
+                if (!pop.classList.contains("hidden")) animateCloseElement(pop);
+            }
+        }
+
+        function openLegalModal(key, ev = null) {
+            const data = LEGAL_CONTENT[key] || LEGAL_CONTENT.kvkk;
+            const modal = document.getElementById("legal-modal");
+            const card = document.getElementById("legal-modal-card");
+            const title = document.getElementById("legal-modal-title");
+            const body = document.getElementById("legal-modal-body");
+            if (!modal || !title || !body) return;
+            title.textContent = data.title;
+            body.textContent = "";
+            data.paragraphs.forEach(p => body.appendChild(el("p", "", p)));
+            modal.classList.remove("hidden");
+            setZoomOriginFromEvent(card, ev);
         }
 
         function switchTab(tabKey) {
-            document.querySelectorAll(".tab-panel").forEach(sec => sec.classList.add("hidden"));
-            document.getElementById("tab-" + tabKey)?.classList.remove("hidden");
+            if ((tabKey === "admin" || tabKey === "teacher" || tabKey === "profile") && !currentUser) {
+                tabKey = "home";
+            }
+            const prevIdx = TAB_ORDER.indexOf(activeTabKey);
+            const nextIdx = TAB_ORDER.indexOf(tabKey);
+            const dirClass = prevIdx !== -1 && nextIdx !== -1 && nextIdx !== prevIdx
+                ? (nextIdx < prevIdx ? "slide-from-left" : "slide-from-right")
+                : "";
+            activeTabKey = tabKey;
+
+            document.querySelectorAll(".tab-panel").forEach(sec => {
+                sec.classList.add("hidden");
+                sec.classList.remove("slide-from-left", "slide-from-right");
+            });
+            const targetSec = document.getElementById("tab-" + tabKey);
+            if (targetSec) {
+                targetSec.classList.remove("hidden");
+                if (dirClass) {
+                    void targetSec.offsetWidth;
+                    targetSec.classList.add(dirClass);
+                }
+            }
             document.querySelectorAll(".nav-btn").forEach(btn => {
                 const active = btn.getAttribute("data-tab") === tabKey;
                 btn.classList.toggle("bg-slate-900", active);
                 btn.classList.toggle("text-white", active);
                 btn.classList.toggle("text-slate-700", !active);
             });
-            if (tabKey === "workshop") {
-                renderWorkshops();
-                setTimeout(resizeBoardCanvases, 60);
-            }
             if (tabKey === "chat") loadChatChannels();
-            if (tabKey === "admin" && currentUser?.isHighControl) loadAdminOverview();
+            if (tabKey === "admin" && currentUser?.isHighControl) loadAdminUsers();
             if (typeof lucide !== "undefined") lucide.createIcons();
         }
 
         async function refreshSessionAndData() {
             let resolvedUser = null;
-            backendAvailable = false;
-
-            if (hasBackendOrigin()) {
-                try {
-                    const meRes = await apiFetch("/api/auth/me");
-                    if (meRes.ok) {
-                        backendAvailable = true;
-                        const meJson = await meRes.json();
-                        if (meJson.authenticated && meJson.user) {
-                            resolvedUser = {
-                                ...meJson.user,
-                                displayName: meJson.user.displayName || meJson.user.display_name || meJson.user.username,
-                                roles: Array.isArray(meJson.user.roles) ? meJson.user.roles : ["Ziyaretçi"],
-                                classes: Array.isArray(meJson.user.classes) ? meJson.user.classes : [],
-                                isHighControl: Boolean(meJson.user.isHighControl || (meJson.user.roles || []).some(r => HIGH_CONTROL_ROLES.has(r))),
-                                isTeacherPanel: Boolean(meJson.user.isTeacherPanel || (meJson.user.roles || []).some(r => STAFF_ROLES.has(r)))
-                            };
-                        }
+            try {
+                const meRes = await apiFetch("/api/auth/me");
+                if (meRes.ok) {
+                    const meJson = await meRes.json();
+                    if (meJson.authenticated && meJson.user) {
+                        resolvedUser = {
+                            ...meJson.user,
+                            displayName: meJson.user.displayName || meJson.user.display_name || meJson.user.username,
+                            roles: Array.isArray(meJson.user.roles) ? meJson.user.roles : ["Ziyaretçi"],
+                            classes: Array.isArray(meJson.user.classes) ? meJson.user.classes : [],
+                            isHighControl: Boolean(meJson.user.isHighControl || (meJson.user.roles || []).some(r => HIGH_CONTROL_ROLES.has(r))),
+                            isTeacherPanel: Boolean(meJson.user.isTeacherPanel || (meJson.user.roles || []).some(r => STAFF_ROLES.has(r)))
+                        };
                     }
-                } catch (_err) {
-                    backendAvailable = false;
                 }
-            }
-
-            if (!resolvedUser && localState.activeSessionUser) {
-                resolvedUser = localState.activeSessionUser;
+            } catch (_err) {
+                resolvedUser = null;
             }
 
             currentUser = resolvedUser;
             syncRoleUI();
             await loadPortalBootstrap();
-            if (backendAvailable) connectWebSocketIfAuthenticated();
+            if (currentUser) {
+                connectWebSocket();
+                if (activeTabKey === "chat") await loadChatChannels();
+            } else {
+                updateChatAuthGateUI();
+            }
         }
 
         function syncRoleUI() {
@@ -950,7 +1101,9 @@
             if (!currentUser) {
                 authLabel.textContent = "Giriş Yap";
                 rolePill.textContent = "Ziyaretçi";
-                [adminNav, teacherNav, profileNav].forEach(n => { n.classList.add("hidden"); n.classList.remove("flex"); });
+                [adminNav, teacherNav, profileNav].forEach(n => {
+                    if (n) { n.classList.add("hidden"); n.classList.remove("flex"); }
+                });
                 return;
             }
 
@@ -962,24 +1115,26 @@
             rolePill.textContent = rolesArr.filter(r => r !== "Ziyaretçi").join(", ") || "Üye";
             profileNav.classList.remove("hidden"); profileNav.classList.add("flex");
 
-            const showTeacher = isStaff || isHigh;
-            teacherNav.classList.toggle("hidden", !showTeacher);
-            teacherNav.classList.toggle("flex", showTeacher);
-
+            teacherNav.classList.toggle("hidden", !(isStaff || isHigh));
+            teacherNav.classList.toggle("flex", isStaff || isHigh);
             adminNav.classList.toggle("hidden", !isHigh);
             adminNav.classList.toggle("flex", isHigh);
-
             renderProfileTab();
         }
 
         async function loadPortalBootstrap() {
-            portalData = {
-                announcements: localState.announcements,
-                workshops: localState.workshops
-            };
-            chatChannels = buildDefaultChannels(portalData.workshops);
+            try {
+                const res = await apiFetch("/api/portal/bootstrap");
+                if (res.ok) {
+                    const data = await res.json();
+                    portalData.announcements = Array.isArray(data.announcements) ? data.announcements : [];
+                } else {
+                    portalData.announcements = [];
+                }
+            } catch (_err) {
+                portalData.announcements = [];
+            }
             renderAnnouncements();
-            renderWorkshops();
         }
 
         function renderAnnouncements() {
@@ -993,80 +1148,113 @@
             portalData.announcements.forEach(item => {
                 const art = el("article", "rounded-2xl bg-white border border-slate-200/80 p-5 space-y-2");
                 const top = el("div", "flex items-center justify-between gap-2");
-                top.appendChild(el("span", "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-500/10 text-orange-700 border border-orange-500/20", item.category));
+                top.appendChild(el("span", "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-500/10 text-orange-700 border border-orange-500/20", item.category || "Duyuru"));
                 top.appendChild(el("span", "text-[11px] font-semibold text-slate-400", item.published_at ? new Date(item.published_at).toLocaleDateString("tr-TR") : "Güncel"));
                 art.appendChild(top);
-                art.appendChild(el("h3", "text-sm font-black text-slate-900", item.title));
-                art.appendChild(el("p", "text-xs text-slate-600 leading-relaxed", item.summary));
+                art.appendChild(el("h3", "text-sm font-black text-slate-900", item.title || ""));
+                art.appendChild(el("p", "text-xs text-slate-600 leading-relaxed", item.summary || ""));
                 grid.appendChild(art);
             });
         }
 
-        function renderWorkshops() {
-            const grid = document.getElementById("workshop-cards-grid");
-            if (!grid) return;
-            grid.textContent = "";
-            (portalData.workshops || WORKSHOP_SPACES).forEach(w => {
-                const card = el("div", "rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2.5");
-                const top = el("div", "flex items-start justify-between gap-2");
-                top.appendChild(el("h3", "text-sm font-black text-slate-900", w.area));
-                top.appendChild(el("span", "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-500/15 text-orange-700", w.status || "Aktif"));
-                card.appendChild(top);
-                card.appendChild(el("p", "text-xs text-slate-600", `Sorumlu: ${w.teachers || "-"}`));
-                const classesArr = Array.isArray(w.classesToday) ? w.classesToday : [];
-                card.appendChild(el("p", "text-xs font-bold text-slate-800", `Alan / Sınıf: ${classesArr.join(" • ") || w.area}`));
-                grid.appendChild(card);
-            });
+        function updateChatAuthGateUI() {
+            const lockEl = document.getElementById("chat-auth-lock");
+            const workEl = document.getElementById("chat-authenticated-workspace");
+            const countEl = document.getElementById("chat-accessible-count");
+            if (!currentUser) {
+                if (lockEl) lockEl.classList.remove("hidden");
+                if (workEl) { workEl.classList.add("hidden"); workEl.classList.remove("grid"); }
+                if (countEl) countEl.textContent = "0 Kanal Açık";
+                toggleChatUploadPopover(false);
+                return false;
+            }
+            if (lockEl) lockEl.classList.add("hidden");
+            if (workEl) { workEl.classList.remove("hidden"); workEl.classList.add("grid"); }
+            return true;
         }
 
         async function loadChatChannels() {
             const listEl = document.getElementById("chat-channels-list");
             const countEl = document.getElementById("chat-accessible-count");
+            if (!listEl) return;
             listEl.textContent = "";
-            if (!currentUser) {
-                countEl.textContent = "0 Kanal Açık";
-                listEl.appendChild(el("div", "rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-500", "Sohbet kanallarına erişmek için giriş yapın."));
+
+            if (!updateChatAuthGateUI()) {
                 renderMessages([]);
                 return;
             }
 
-            const accessible = buildDefaultChannels(portalData.workshops).filter(ch => canUserAccessChannel(currentUser, ch));
-            chatChannels = accessible;
-            countEl.textContent = `${chatChannels.length} Kanal Açık`;
-            if (!chatChannels.length) {
-                activeChannelId = null;
-                listEl.appendChild(el("div", "rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-500", "Yetkili olduğunuz kanal bulunmuyor."));
-                renderMessages([]);
-                return;
+            try {
+                const res = await apiFetch("/api/chat/channels");
+                if (!res.ok) {
+                    chatChannels = [];
+                    activeChannelId = null;
+                    if (countEl) countEl.textContent = "0 Kanal Açık";
+                    listEl.appendChild(el("div", "rounded-xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-700", "Sohbet kanalları sunucudan alınamadı."));
+                    renderMessages([]);
+                    return;
+                }
+                const data = await res.json();
+                chatChannels = Array.isArray(data.channels) ? data.channels : [];
+                if (countEl) countEl.textContent = `${chatChannels.length} Kanal Açık`;
+
+                if (!chatChannels.length) {
+                    activeChannelId = null;
+                    listEl.appendChild(el("div", "rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-500", "Yetkili olduğunuz sohbet kanalı bulunmuyor."));
+                    renderMessages([]);
+                    return;
+                }
+
+                if (!chatChannels.some(c => String(c.id) === String(activeChannelId))) {
+                    activeChannelId = chatChannels[0].id;
+                }
+
+                chatChannels.forEach(ch => {
+                    const btn = el("button", `w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-extrabold transition-colors ${String(ch.id) === String(activeChannelId) ? "bg-slate-900 text-white border-slate-900 hover:bg-orange-600" : "bg-slate-50 hover:bg-orange-50 hover:text-orange-600 text-slate-800 border-slate-200"}`, ch.name);
+                    btn.type = "button";
+                    btn.addEventListener("click", () => selectChatChannel(ch.id));
+                    listEl.appendChild(btn);
+                });
+
+                await selectChatChannel(activeChannelId);
+            } catch (_err) {
+                listEl.appendChild(el("div", "rounded-xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-700", "Sohbet kanalları yüklenirken bağlantı hatası oluştu."));
             }
-            if (!chatChannels.some(c => c.id === activeChannelId)) activeChannelId = chatChannels[0].id;
-            chatChannels.forEach(ch => {
-                const btn = el("button", `w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-extrabold ${ch.id === activeChannelId ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"}`, ch.name);
-                btn.type = "button";
-                btn.addEventListener("click", () => selectChatChannel(ch.id));
-                listEl.appendChild(btn);
-            });
-            await selectChatChannel(activeChannelId);
         }
 
         async function selectChatChannel(channelId) {
+            if (!currentUser) {
+                updateChatAuthGateUI();
+                return;
+            }
             activeChannelId = channelId;
-            const ch = chatChannels.find(c => c.id === channelId);
+            const ch = chatChannels.find(c => String(c.id) === String(channelId));
             document.getElementById("active-chat-channel-title").textContent = ch ? ch.name : "Kanal";
-            document.getElementById("active-chat-channel-perms").textContent = ch ? ch.description : "";
+            document.getElementById("active-chat-channel-perms").textContent = ch ? (ch.description || "") : "";
             const badgeEl = document.getElementById("active-chat-channel-badge");
-            if (badgeEl) badgeEl.textContent = ch?.channel_type === "group" ? "GRUP KANALI" : "ATÖLYE KANALI";
+            if (badgeEl) badgeEl.textContent = ch?.channel_type === "group" ? "GRUP KANALI" : "SINIF KANALI";
 
             document.querySelectorAll("#chat-channels-list button").forEach(b => {
                 const sel = b.textContent === ch?.name;
                 b.classList.toggle("bg-slate-900", sel);
                 b.classList.toggle("text-white", sel);
             });
+
             if (wsSocket && wsSocket.readyState === WebSocket.OPEN) {
                 wsSocket.send(JSON.stringify({ type: "subscribe", channelId }));
             }
 
-            renderMessages(localState.messagesByChannel[channelId] || []);
+            try {
+                const res = await apiFetch(`/api/chat/messages?channelId=${encodeURIComponent(channelId)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const serverMsgs = Array.isArray(data.messages) ? data.messages : [];
+                    memoryMessagesByChannel[channelId] = serverMsgs;
+                    renderMessages(serverMsgs);
+                    return;
+                }
+            } catch (_err) {}
+            renderMessages(memoryMessagesByChannel[channelId] || []);
         }
 
         function renderMessages(messages) {
@@ -1081,55 +1269,73 @@
 
         function appendMessageNode(m) {
             const box = document.getElementById("chat-messages-box");
-            if (box.querySelector(`[data-msg-id="${m.id}"]`)) return;
+            if (!box) return;
+            const messageId = String(m.id ?? "");
+            if (messageId && Array.from(box.children).some(node => node.dataset.msgId === messageId)) return;
             const card = el("div", "rounded-xl bg-white border border-slate-200 p-3 space-y-1.5");
-            card.dataset.msgId = String(m.id);
+            if (messageId) card.dataset.msgId = messageId;
             const head = el("div", "flex items-center justify-between gap-2");
-            head.appendChild(el("span", "text-xs font-black text-slate-900", m.sender_name || "Kullanıcı"));
+            head.appendChild(el("span", "text-xs font-black text-slate-900", m.sender_name || m.senderName || "Kullanıcı"));
             const rightMeta = el("div", "flex items-center gap-2");
             rightMeta.appendChild(el("span", "text-[10px] font-semibold text-slate-400", m.created_at ? new Date(m.created_at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : ""));
-            const canDelete = Boolean(currentUser && (currentUser.isHighControl || (currentUser.permissions || []).includes("chat.moderate") || String(m.sender_id) === String(currentUser.id)));
-            if (canDelete) {
-                const delBtn = el("button", "px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold", "Sil");
-                delBtn.type = "button";
-                delBtn.addEventListener("click", async () => {
-                    const list = localState.messagesByChannel[activeChannelId] || [];
-                    localState.messagesByChannel[activeChannelId] = list.filter(x => String(x.id) !== String(m.id));
-                    saveLocalState();
-                    pushAudit("CHAT_MESSAGE_DELETE", currentUser.username, `Mesaj #${m.id}`);
-                    card.remove();
-                    showToast("Mesaj silindi.");
-                });
-                rightMeta.appendChild(delBtn);
-            }
             head.appendChild(rightMeta);
             card.appendChild(head);
             const textBody = m.body || m.content || "";
             if (textBody) card.appendChild(el("p", "text-xs text-slate-700 break-words", textBody));
-            if (m.photo_data_url) {
-                const img = document.createElement("img");
-                img.src = m.photo_data_url;
-                img.alt = "Sohbet Fotoğrafı";
-                img.className = "max-h-56 w-auto rounded-xl border border-slate-200 object-contain";
-                card.appendChild(img);
+            if (m.photo_data_url || m.photoUrl) {
+                const rawImage = String(m.photo_data_url || m.photoUrl);
+                const isSafeImageData = /^data:image\/(png|jpeg|webp);base64,/i.test(rawImage);
+                let isSameOriginImage = false;
+                try {
+                    const imageUrl = new URL(rawImage, window.location.origin);
+                    isSameOriginImage = ["http:", "https:"].includes(imageUrl.protocol) &&
+                        imageUrl.origin === window.location.origin;
+                } catch (_err) {}
+                if (isSafeImageData || isSameOriginImage) {
+                    const img = document.createElement("img");
+                    img.src = rawImage;
+                    img.alt = "Sohbet Fotoğrafı";
+                    img.loading = "lazy";
+                    img.referrerPolicy = "no-referrer";
+                    img.className = "max-h-56 w-auto rounded-xl border border-slate-200 object-contain";
+                    card.appendChild(img);
+                }
+            }
+            if (m.pdf_name || m.pdfName) {
+                const pdfTag = el("div", "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-700", `PDF: ${m.pdf_name || m.pdfName}`);
+                card.appendChild(pdfTag);
             }
             box.appendChild(card);
             box.scrollTop = box.scrollHeight;
         }
 
-        function connectWebSocketIfAuthenticated() {
-            if (!currentUser) {
-                if (wsSocket) { try { wsSocket.close(); } catch (_e) {} wsSocket = null; }
-                return;
-            }
-            if (wsSocket && wsSocket.readyState === WebSocket.OPEN) return;
+        function connectWebSocket() {
+            if (!currentUser || !hasBackendOrigin()) return;
+            if (wsSocket && (wsSocket.readyState === WebSocket.OPEN || wsSocket.readyState === WebSocket.CONNECTING)) return;
             const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
             try {
-                wsSocket = new WebSocket(`${proto}//${window.location.host}/ws`);
-                wsSocket.addEventListener("open", () => {
-                    if (activeChannelId) wsSocket.send(JSON.stringify({ type: "subscribe", channelId: activeChannelId }));
+                const socketUrl = new URL("/ws", window.location.href);
+                socketUrl.protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+                wsSocket = new WebSocket(socketUrl.toString());
+                const thisSocket = wsSocket;
+                thisSocket.addEventListener("open", () => {
+                    if (thisSocket !== wsSocket || !currentUser) { thisSocket.close(); return; }
+                    if (activeChannelId) thisSocket.send(JSON.stringify({ type: "subscribe", channelId: activeChannelId }));
                 });
-            } catch (_err) {}
+                thisSocket.addEventListener("message", ev => {
+                    if (thisSocket !== wsSocket || !currentUser || typeof ev.data !== "string" || ev.data.length > 200000) return;
+                    try {
+                        const payload = JSON.parse(ev.data);
+                        if (payload.type === "message" && payload.message &&
+                            String(payload.message.channel_id) === String(activeChannelId)) {
+                            appendMessageNode(payload.message);
+                        }
+                    } catch (_e) {}
+                });
+                thisSocket.addEventListener("close", () => {
+                    if (thisSocket === wsSocket) wsSocket = null;
+                });
+            } catch (_err) { wsSocket = null; }
         }
 
         function renderProfileTab() {
@@ -1140,610 +1346,294 @@
             document.getElementById("profile-edit-displayname").value = dName;
             document.getElementById("profile-readonly-classes").value = (currentUser.classes || []).join(", ") || "Atanmamış";
             document.getElementById("profile-edit-bio").value = currentUser.bio || "";
-            document.getElementById("profile-avatar-img").src = currentUser.avatarDataUrl
-                ? currentUser.avatarDataUrl
-                : "https://placehold.co/120x120/0f172a/38bdf8?text=U";
             const badges = document.getElementById("profile-roles-badges");
             badges.textContent = "";
             (currentUser.roles || ["Ziyaretçi"]).forEach(r => badges.appendChild(el("span", "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/10 text-sky-700 border border-sky-500/20", r)));
         }
 
-        async function loadAdminOverview() {
-            adminOverview = {
-                users: localState.users,
-                classes: portalData.workshops,
-                roles: ASSIGNABLE_ROLES.map((name, id) => ({ id: id + 1, name })),
-                auditLogs: localState.auditLogs
-            };
-
-            const classSel = document.getElementById("admin-new-class");
-            classSel.textContent = "";
-            const optNone = document.createElement("option");
-            optNone.value = ""; optNone.textContent = "Alan / Sınıf Seçin (Opsiyonel)";
-            classSel.appendChild(optNone);
-            adminOverview.classes.forEach(c => {
-                const o = document.createElement("option");
-                o.value = c.area; o.textContent = c.area;
-                classSel.appendChild(o);
-            });
-            renderCreateRoleButtons();
-            renderAdminUsersList();
-            renderAdminNewsList();
-            renderAdminWorkshopsList();
-            renderAuditLogs();
-        }
-
-        function renderCreateRoleButtons() {
-            const box = document.getElementById("admin-new-roles-box");
-            box.textContent = "";
-            ASSIGNABLE_ROLES.forEach(rName => {
-                const active = selectedCreateUserRoles.has(rName);
-                const btn = el("button", `px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${active ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"}`, rName);
-                btn.type = "button";
-                btn.addEventListener("click", () => {
-                    if (selectedCreateUserRoles.has(rName)) selectedCreateUserRoles.delete(rName);
-                    else selectedCreateUserRoles.add(rName);
-                    selectedCreateUserRoles.add("Ziyaretçi");
-                    renderCreateRoleButtons();
-                });
-                box.appendChild(btn);
-            });
-        }
-
-        function renderAdminUsersList() {
+        async function loadAdminUsers() {
             const list = document.getElementById("admin-users-list");
+            if (!list || !currentUser?.isHighControl) return;
             list.textContent = "";
-            if (!adminOverview.users.length) {
-                list.appendChild(el("p", "text-xs text-slate-500", "Henüz kullanıcı oluşturulmamış."));
-                return;
-            }
-            adminOverview.users.forEach(u => {
-                const card = el("div", "rounded-xl bg-white border border-slate-200 p-3.5 space-y-2");
-                const top = el("div", "flex flex-wrap items-center justify-between gap-2");
-                top.appendChild(el("span", "text-xs font-black text-slate-900", `${u.display_name || u.full_name || u.username} (@${u.username})`));
-                const rightActions = el("div", "flex items-center gap-2");
-                rightActions.appendChild(el("span", "text-[11px] font-bold text-slate-500", `Alanlar: ${(u.classes || []).join(", ") || "-"}`));
-
-                const classPick = document.createElement("select");
-                classPick.className = "px-2 py-1 rounded-lg border border-slate-200 text-[10px] font-bold";
-                const defOpt = document.createElement("option");
-                defOpt.value = ""; defOpt.textContent = "Alan Ata";
-                classPick.appendChild(defOpt);
-                portalData.workshops.forEach(c => {
-                    const op = document.createElement("option");
-                    op.value = c.area; op.textContent = c.area;
-                    if ((u.classes || [])[0] === c.area) op.selected = true;
-                    classPick.appendChild(op);
-                });
-                classPick.addEventListener("change", () => {
-                    const chosenClass = classPick.value || null;
-                    u.classes = chosenClass ? [chosenClass] : [];
-                    if (chosenClass && !u.roles.includes(chosenClass)) u.roles.push(chosenClass);
-                    saveLocalState();
-                    pushAudit("ADMIN_USER_CLASS", currentUser?.username, `${u.username} -> ${chosenClass || "yok"}`);
-                    showToast("Kullanıcı alanı güncellendi.");
-                    renderAdminUsersList();
-                });
-                rightActions.appendChild(classPick);
-
-                const delUserBtn = el("button", "px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold", "Sil");
-                delUserBtn.type = "button";
-                delUserBtn.addEventListener("click", () => {
-                    localState.users = localState.users.filter(item => String(item.id) !== String(u.id));
-                    saveLocalState();
-                    pushAudit("ADMIN_USER_DELETE", currentUser?.username, u.username);
-                    showToast("Kullanıcı silindi.");
-                    loadAdminOverview();
-                });
-                rightActions.appendChild(delUserBtn);
-                top.appendChild(rightActions);
-                card.appendChild(top);
-
-                const roleRow = el("div", "flex flex-wrap gap-1");
-                const currentRoles = new Set(u.roles || ["Ziyaretçi"]);
-                ASSIGNABLE_ROLES.forEach(rName => {
-                    const has = currentRoles.has(rName);
-                    const b = el("button", `px-2 py-0.5 rounded-full text-[10px] font-bold border ${has ? "bg-emerald-600 text-white border-emerald-600" : "bg-slate-50 text-slate-600 border-slate-200"}`, rName);
-                    b.type = "button";
-                    b.addEventListener("click", () => {
-                        const nextRoles = new Set(currentRoles);
-                        if (nextRoles.has(rName)) nextRoles.delete(rName);
-                        else nextRoles.add(rName);
-                        nextRoles.add("Ziyaretçi");
-                        u.roles = Array.from(nextRoles);
-                        saveLocalState();
-                        pushAudit("ADMIN_USER_ROLES", currentUser?.username, `${u.username}: ${u.roles.join(", ")}`);
-                        showToast("Kullanıcı rolleri güncellendi.");
-                        renderAdminUsersList();
-                    });
-                    roleRow.appendChild(b);
-                });
-                card.appendChild(roleRow);
-                list.appendChild(card);
-            });
-        }
-
-        function renderAdminNewsList() {
-            const box = document.getElementById("admin-news-list");
-            if (!box) return;
-            box.textContent = "";
-            if (!portalData.announcements.length) {
-                box.appendChild(el("p", "text-xs text-slate-500", "Henüz duyuru eklenmemiş."));
-                return;
-            }
-            portalData.announcements.forEach(item => {
-                const row = el("div", "p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3");
-                const info = el("div", "min-w-0");
-                info.appendChild(el("p", "text-xs font-black text-slate-900 truncate", `${item.title} (${item.category})`));
-                info.appendChild(el("p", "text-[11px] text-slate-500 truncate", item.summary));
-                row.appendChild(info);
-
-                const delBtn = el("button", "px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0", "Sil");
-                delBtn.type = "button";
-                delBtn.addEventListener("click", async () => {
-                    localState.announcements = localState.announcements.filter(a => String(a.id) !== String(item.id));
-                    saveLocalState();
-                    pushAudit("ADMIN_NEWS_DELETE", currentUser?.username, item.title);
-                    await loadPortalBootstrap();
-                    renderAdminNewsList();
-                    showToast("Duyuru kaldırıldı.");
-                });
-                row.appendChild(delBtn);
-                box.appendChild(row);
-            });
-        }
-
-        function renderAdminWorkshopsList() {
-            const box = document.getElementById("admin-workshops-list");
-            if (!box) return;
-            box.textContent = "";
-            (portalData.workshops || WORKSHOP_SPACES).forEach((w, idx) => {
-                const card = el("div", "p-3 rounded-xl bg-white border border-slate-200 space-y-2");
-                card.appendChild(el("p", "text-xs font-black text-slate-900", w.area));
-
-                const statusInp = document.createElement("input");
-                statusInp.type = "text";
-                statusInp.value = w.status || "";
-                statusInp.placeholder = "Durum (örn: Aktif)";
-                statusInp.className = "w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold";
-
-                const teachersInp = document.createElement("input");
-                teachersInp.type = "text";
-                teachersInp.value = w.teachers || "";
-                teachersInp.placeholder = "Sorumlu Öğretmen";
-                teachersInp.className = "w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px]";
-
-                const classesInp = document.createElement("input");
-                classesInp.type = "text";
-                classesInp.value = (w.classesToday || []).join(", ");
-                classesInp.placeholder = "Alan / Sınıf Bilgisi";
-                classesInp.className = "w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px]";
-
-                const saveBtn = el("button", "px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-extrabold", "Alanı Kaydet");
-                saveBtn.type = "button";
-                saveBtn.addEventListener("click", () => {
-                    localState.workshops[idx] = {
-                        ...w,
-                        status: statusInp.value.trim() || "Aktif",
-                        teachers: teachersInp.value.trim() || w.teachers,
-                        classesToday: classesInp.value.split(",").map(s => s.trim()).filter(Boolean)
-                    };
-                    saveLocalState();
-                    pushAudit("ADMIN_WORKSHOP_UPDATE", currentUser?.username, w.area);
-                    loadPortalBootstrap();
-                    showToast("Atölye alanı güncellendi.");
-                });
-
-                card.appendChild(statusInp);
-                card.appendChild(teachersInp);
-                card.appendChild(classesInp);
-                card.appendChild(saveBtn);
-                box.appendChild(card);
-            });
-        }
-
-        function renderAuditLogs() {
-            const box = document.getElementById("admin-audit-list");
-            box.textContent = "";
-            if (!adminOverview.auditLogs.length) {
-                box.appendChild(el("p", "text-xs text-slate-500", "Henüz denetim kaydı yok."));
-                return;
-            }
-            adminOverview.auditLogs.forEach(log => {
-                const line = el("div", "p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2");
-                const label = `${log.action} • ${log.actor_username || "sistem"}${log.details ? ` (${log.details})` : ""}`;
-                line.appendChild(el("span", "font-bold text-slate-800 truncate", label));
-                line.appendChild(el("span", "text-[10px] text-slate-400 shrink-0", new Date(log.created_at).toLocaleString("tr-TR")));
-                box.appendChild(line);
-            });
-        }
-
-        // Akıllı Tahta & PDF.js
-        let currentPdfDoc = null, currentPdfPage = 1, boardTool = "pen", boardColor = "#ef4444", boardLineWidth = 4, isDrawing = false, activeDrawTarget = "normal";
-        if (typeof pdfjsLib !== "undefined") pdfjsLib.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.js";
-
-        function setBoardSurface(surface) {
-            const wrapper = document.getElementById("board-canvas-wrapper");
-            const hintTitle = document.getElementById("board-hint-title");
-            wrapper.classList.remove("bg-white", "bg-slate-950", "bg-transparent");
-            if (surface === "black") {
-                wrapper.classList.add("bg-slate-950");
-                if (boardColor === "#0f172a") boardColor = "#ffffff";
-                if (hintTitle) hintTitle.textContent = "Akıllı Tahta Hazır (Kara Tahta)";
-            } else if (surface === "empty") {
-                wrapper.classList.add("bg-transparent");
-                if (hintTitle) hintTitle.textContent = "Akıllı Tahta Hazır (Boş Tahta)";
-            } else {
-                wrapper.classList.add("bg-white");
-                if (hintTitle) hintTitle.textContent = "Akıllı Tahta Hazır (Beyaz Tahta)";
-            }
-            document.querySelectorAll(".board-surface-btn").forEach(b => {
-                const active = b.dataset.surface === surface;
-                b.classList.toggle("bg-slate-900", active);
-                b.classList.toggle("text-white", active);
-                b.classList.toggle("bg-slate-100", !active);
-                b.classList.toggle("text-slate-800", !active);
-            });
-        }
-
-        function setBoardTool(tool) {
-            boardTool = tool;
-            document.querySelectorAll(".board-tool-btn").forEach(b => {
-                const active = b.dataset.tool === tool;
-                b.classList.toggle("bg-slate-900", active);
-                b.classList.toggle("text-white", active);
-                b.classList.toggle("bg-white", !active);
-                b.classList.toggle("text-slate-700", !active);
-            });
-        }
-
-        function setBoardLineWidth(val) {
-            boardLineWidth = Math.max(1, Math.min(40, Number(val) || 4));
-            const r1 = document.getElementById("board-size-range"), r2 = document.getElementById("fs-board-size-range");
-            const l1 = document.getElementById("board-size-label"), l2 = document.getElementById("fs-board-size-label");
-            if (r1) r1.value = boardLineWidth; if (r2) r2.value = boardLineWidth;
-            if (l1) l1.textContent = `${boardLineWidth}px`; if (l2) l2.textContent = `${boardLineWidth}px`;
-        }
-
-        function clearBoardCanvas() {
-            ["draw-overlay-canvas", "fs-draw-canvas"].forEach(id => {
-                const c = document.getElementById(id);
-                if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
-            });
-        }
-
-        function resizeBoardCanvases() {
-            [["board-canvas-wrapper", "pdf-render-canvas", "draw-overlay-canvas"], ["fs-board-stage", "fs-pdf-canvas", "fs-draw-canvas"]].forEach(([wId, pId, dId]) => {
-                const wrap = document.getElementById(wId), pCan = document.getElementById(pId), dCan = document.getElementById(dId);
-                if (!wrap || !pCan || !dCan || wrap.clientWidth <= 0 || wrap.clientHeight <= 0) return;
-                let snap = null;
-                if (dCan.width > 0 && dCan.height > 0) {
-                    snap = document.createElement("canvas");
-                    snap.width = dCan.width; snap.height = dCan.height;
-                    snap.getContext("2d").drawImage(dCan, 0, 0);
+            try {
+                const res = await apiFetch("/api/admin/overview");
+                if (!res.ok) {
+                    list.appendChild(el("p", "text-xs text-rose-600", "Kullanıcı listesi sunucudan alınamadı."));
+                    return;
                 }
-                pCan.width = wrap.clientWidth; pCan.height = wrap.clientHeight;
-                dCan.width = wrap.clientWidth; dCan.height = wrap.clientHeight;
-                if (snap) dCan.getContext("2d").drawImage(snap, 0, 0, dCan.width, dCan.height);
-                if (currentPdfDoc) renderPdfOnCanvas(pCan, currentPdfPage);
-            });
-        }
-
-        function renderPdfOnCanvas(canvas, pageNum) {
-            if (!currentPdfDoc || !canvas || canvas.width <= 0 || canvas.height <= 0) return;
-            currentPdfDoc.getPage(pageNum).then(page => {
-                const v0 = page.getViewport({ scale: 1 });
-                const scale = Math.min(canvas.width / v0.width, canvas.height / v0.height);
-                const vp = page.getViewport({ scale });
-                const ctx = canvas.getContext("2d");
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.save();
-                ctx.translate((canvas.width - vp.width) / 2, (canvas.height - vp.height) / 2);
-                page.render({ canvasContext: ctx, viewport: vp }).promise.then(() => ctx.restore());
-            });
-        }
-
-        function renderPdfPage(pageNum) {
-            if (!currentPdfDoc) return;
-            document.getElementById("pdf-page-indicator").textContent = `Sayfa ${pageNum} / ${currentPdfDoc.numPages}`;
-            document.getElementById("pdf-jump-input").value = String(pageNum);
-            renderPdfOnCanvas(document.getElementById("pdf-render-canvas"), pageNum);
-            renderPdfOnCanvas(document.getElementById("fs-pdf-canvas"), pageNum);
-        }
-
-        function initDrawing() {
-            [["draw-overlay-canvas", "normal"], ["fs-draw-canvas", "fullscreen"]].forEach(([id, target]) => {
-                const canvas = document.getElementById(id);
-                if (!canvas) return;
-                const ctx = canvas.getContext("2d");
-                const coords = e => {
-                    const rect = canvas.getBoundingClientRect();
-                    return { x: (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - rect.top };
-                };
-                const onStart = e => {
-                    activeDrawTarget = target; isDrawing = true;
-                    document.getElementById("board-empty-hint")?.classList.add("hidden");
-                    const p = coords(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
-                };
-                const onMove = e => {
-                    if (!isDrawing || activeDrawTarget !== target) return;
-                    if (e.cancelable) e.preventDefault();
-                    const p = coords(e);
-                    ctx.lineCap = "round"; ctx.lineJoin = "round";
-                    if (boardTool === "eraser") { ctx.globalCompositeOperation = "destination-out"; ctx.lineWidth = boardLineWidth * 4; }
-                    else if (boardTool === "highlighter") { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = boardColor + "44"; ctx.lineWidth = boardLineWidth * 3; }
-                    else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = boardColor; ctx.lineWidth = boardLineWidth; }
-                    ctx.lineTo(p.x, p.y); ctx.stroke();
-                };
-                const onEnd = () => { if (activeDrawTarget === target) isDrawing = false; };
-                canvas.addEventListener("mousedown", onStart);
-                canvas.addEventListener("mousemove", onMove);
-                window.addEventListener("mouseup", onEnd);
-                canvas.addEventListener("touchstart", onStart, { passive: false });
-                canvas.addEventListener("touchmove", onMove, { passive: false });
-                canvas.addEventListener("touchend", onEnd);
-            });
+                const data = await res.json();
+                const users = Array.isArray(data.users) ? data.users : [];
+                if (!users.length) {
+                    list.appendChild(el("p", "text-xs text-slate-500", "Kayıtlı kullanıcı bulunmuyor."));
+                    return;
+                }
+                users.forEach(u => {
+                    const row = el("div", "p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2");
+                    row.appendChild(el("span", "font-bold text-slate-900", `${u.display_name || u.username} (@${u.username})`));
+                    row.appendChild(el("span", "text-[11px] text-slate-500", (u.roles || []).join(", ")));
+                    list.appendChild(row);
+                });
+            } catch (_err) {
+                list.appendChild(el("p", "text-xs text-rose-600", "Sunucu bağlantı hatası."));
+            }
         }
 
         function bindEvents() {
             document.getElementById("brand-home-btn")?.addEventListener("click", () => switchTab("home"));
-            document.getElementById("quick-workshop-btn")?.addEventListener("click", () => switchTab("workshop"));
             document.getElementById("quick-games-btn")?.addEventListener("click", () => switchTab("games"));
             document.getElementById("quick-mebi-btn")?.addEventListener("click", () => switchTab("mebi-ogm"));
+            document.getElementById("teacher-chat-shortcut")?.addEventListener("click", () => switchTab("chat"));
             document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"))));
 
             document.getElementById("theme-toggle-btn")?.addEventListener("click", () => {
                 applyTheme(document.documentElement.classList.contains("dark-theme") ? "light" : "dark");
             });
-            document.getElementById("profile-auth-btn")?.addEventListener("click", () => {
-                if (!currentUser) {
-                    document.getElementById("login-error-msg").classList.add("hidden");
-                    document.getElementById("auth-modal").classList.remove("hidden");
-                } else switchTab("profile");
+
+            document.getElementById("profile-auth-btn")?.addEventListener("click", e => {
+                if (!currentUser) openAuthModal(e);
+                else switchTab("profile");
             });
-            document.getElementById("close-auth-modal-btn")?.addEventListener("click", () => document.getElementById("auth-modal").classList.add("hidden"));
+            document.getElementById("chat-open-login-btn")?.addEventListener("click", e => openAuthModal(e));
+
+            document.getElementById("close-auth-modal-btn")?.addEventListener("click", () => {
+                animateCloseElement(document.getElementById("auth-modal-card"), null, document.getElementById("auth-modal"));
+            });
+            document.getElementById("auth-modal")?.addEventListener("click", e => {
+                if (e.target.id === "auth-modal") {
+                    animateCloseElement(document.getElementById("auth-modal-card"), null, document.getElementById("auth-modal"));
+                }
+            });
+
+            document.querySelectorAll(".legal-open-btn").forEach(btn => {
+                btn.addEventListener("click", e => openLegalModal(btn.getAttribute("data-legal"), e));
+            });
+            document.getElementById("close-legal-modal-btn")?.addEventListener("click", () => {
+                animateCloseElement(document.getElementById("legal-modal-card"), null, document.getElementById("legal-modal"));
+            });
+            document.getElementById("legal-modal")?.addEventListener("click", e => {
+                if (e.target.id === "legal-modal") {
+                    animateCloseElement(document.getElementById("legal-modal-card"), null, document.getElementById("legal-modal"));
+                }
+            });
+
+            document.getElementById("chat-file-upload-btn")?.addEventListener("click", e => {
+                e.stopPropagation();
+                if (!currentUser) return openAuthModal(e);
+                toggleChatUploadPopover(null, e);
+            });
+            document.addEventListener("click", e => {
+                const pop = document.getElementById("chat-upload-tabs-popover");
+                const btn = document.getElementById("chat-file-upload-btn");
+                if (pop && !pop.classList.contains("hidden") && !pop.contains(e.target) && btn && !btn.contains(e.target)) {
+                    toggleChatUploadPopover(false);
+                }
+            });
 
             document.getElementById("login-form")?.addEventListener("submit", async e => {
                 e.preventDefault();
                 const errEl = document.getElementById("login-error-msg");
                 errEl.classList.add("hidden");
-                const rawUser = document.getElementById("login-username").value.trim();
-                const rawPass = document.getElementById("login-password").value;
+                const username = document.getElementById("login-username").value.trim();
+                const password = document.getElementById("login-password").value;
 
-                // 1. Yerleşik şifreli Admin / Admin1234 kontrolü
-                const passHash = await sha256Hex(rawPass);
-                if (rawUser.toLowerCase() === BUILTIN_ADMIN_USERNAME && rawPass === BUILTIN_ADMIN_PASSWORD) {
-                    currentUser = { ...BUILTIN_ADMIN_USER };
-                    localState.activeSessionUser = currentUser;
-                    saveLocalState();
-                    pushAudit("AUTH_LOGIN_ADMIN", "Admin", "Yerleşik yönetici girişi");
-                    document.getElementById("auth-modal").classList.add("hidden");
-                    document.getElementById("login-form").reset();
-                    syncRoleUI();
-                    await loadPortalBootstrap();
-                    showToast("Admin oturumu açıldı.");
-                    switchTab("admin");
-                    return;
+                try {
+                    const res = await apiFetch("/api/auth/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ username, password })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.authenticated) {
+                            animateCloseElement(document.getElementById("auth-modal-card"), null, document.getElementById("auth-modal"));
+                            document.getElementById("login-form").reset();
+                            await refreshSessionAndData();
+                            showToast("Oturum açıldı.");
+                            return;
+                        }
+                    }
+                    errEl.textContent = "Giriş başarısız. Sunucu bağlantısını ve bilgilerinizi kontrol edin.";
+                    errEl.classList.remove("hidden");
+                } catch (_err) {
+                    errEl.textContent = "Sunucuya bağlanılamadı.";
+                    errEl.classList.remove("hidden");
                 }
-
-                // 2. Yerel kayıtlı kullanıcı kontrolü
-                const localFound = localState.users.find(
-                    u => u.username.toLowerCase() === rawUser.toLowerCase() && u.password_hash === passHash
-                );
-                if (localFound) {
-                    const uRoles = Array.isArray(localFound.roles) && localFound.roles.length ? localFound.roles : ["Ziyaretçi", "Öğrenci"];
-                    currentUser = {
-                        id: localFound.id,
-                        username: localFound.username,
-                        displayName: localFound.display_name || localFound.username,
-                        roles: uRoles,
-                        classes: Array.isArray(localFound.classes) ? localFound.classes : [],
-                        permissions: ["portal.read", "chat.use"],
-                        isHighControl: uRoles.some(r => HIGH_CONTROL_ROLES.has(r)),
-                        isTeacherPanel: uRoles.some(r => STAFF_ROLES.has(r)),
-                        bio: localFound.bio || "",
-                        avatarDataUrl: localFound.avatarDataUrl || null
-                    };
-                    localState.activeSessionUser = currentUser;
-                    saveLocalState();
-                    pushAudit("AUTH_LOGIN_SUCCESS", currentUser.username, "Kullanıcı girişi");
-                    document.getElementById("auth-modal").classList.add("hidden");
-                    document.getElementById("login-form").reset();
-                    syncRoleUI();
-                    await loadPortalBootstrap();
-                    showToast("Oturum açıldı.");
-                    if (currentUser.isHighControl) switchTab("admin");
-                    else if (currentUser.isTeacherPanel) switchTab("teacher");
-                    else switchTab("profile");
-                    return;
-                }
-
-                errEl.textContent = "Kullanıcı adı veya parola hatalı.";
-                errEl.classList.remove("hidden");
             });
 
             document.querySelectorAll(".logout-action-btn").forEach(btn => btn.addEventListener("click", async () => {
-                if (currentUser) pushAudit("AUTH_LOGOUT", currentUser.username, "Çıkış yapıldı");
-                currentUser = null;
-                localState.activeSessionUser = null;
-                saveLocalState();
+                try { await apiFetch("/api/auth/logout", { method: "POST" }); } catch (_e) {}
+                sanitizeClientDataOnLogout();
                 syncRoleUI();
+                updateChatAuthGateUI();
                 switchTab("home");
-                showToast("Oturum kapatıldı.");
+                showToast("Oturum kapatıldı ve tarayıcıdaki geçici veriler temizlendi.");
             }));
 
             document.getElementById("profile-save-form")?.addEventListener("submit", async e => {
                 e.preventDefault();
                 if (!currentUser) return;
-                const nextDisplay = document.getElementById("profile-edit-displayname").value.trim() || currentUser.username;
-                const nextBio = document.getElementById("profile-edit-bio").value.trim();
-                currentUser.displayName = nextDisplay;
-                currentUser.bio = nextBio;
-                localState.activeSessionUser = currentUser;
-                const idx = localState.users.findIndex(u => String(u.id) === String(currentUser.id));
-                if (idx >= 0) {
-                    localState.users[idx].display_name = nextDisplay;
-                    localState.users[idx].bio = nextBio;
+                const displayName = document.getElementById("profile-edit-displayname").value.trim();
+                const bio = document.getElementById("profile-edit-bio").value.trim();
+                if (!displayName || displayName.length > 80 || bio.length > 500) {
+                    return showToast("Görünen ad 1-80, hakkında alanı en fazla 500 karakter olmalıdır.");
                 }
-                saveLocalState();
-                syncRoleUI();
-                showToast("Profil güncellendi.");
+                try {
+                    const res = await apiFetch("/api/profile", {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ displayName, bio })
+                    });
+                    if (res.ok) {
+                        await refreshSessionAndData();
+                        showToast("Profil güncellendi.");
+                    } else {
+                        showToast("Profil sunucuda kaydedilemedi.");
+                    }
+                } catch (_err) {
+                    showToast("Sunucu bağlantı hatası.");
+                }
             });
 
             document.getElementById("profile-avatar-input")?.addEventListener("change", async ev => {
                 const file = ev.target.files?.[0]; ev.target.value = "";
                 if (!file || !currentUser) return;
+                if (!isAllowedImageFile(file)) return showToast("Yalnızca PNG, JPEG veya WebP biçiminde ve 2 MB altında fotoğraf seçin.");
                 const reader = new FileReader();
                 reader.onload = () => {
-                    currentUser.avatarDataUrl = String(reader.result || "");
-                    localState.activeSessionUser = currentUser;
-                    saveLocalState();
-                    renderProfileTab();
-                    showToast("Profil fotoğrafı güncellendi.");
+                    if (typeof reader.result !== "string" || !/^data:image\/(png|jpeg|webp);base64,/i.test(reader.result)) {
+                        return showToast("Fotoğraf okunamadı.");
+                    }
+                    document.getElementById("profile-avatar-img").src = reader.result;
+                    showToast("Fotoğraf yalnızca önizlendi; kalıcı kaydetme için sunucu yükleme API'si gerekir.");
                 };
+                reader.onerror = () => showToast("Fotoğraf okunamadı.");
                 reader.readAsDataURL(file);
             });
 
             document.getElementById("chat-photo-input")?.addEventListener("change", ev => {
                 const file = ev.target.files?.[0]; ev.target.value = "";
+                toggleChatUploadPopover(false);
                 if (!file) return;
+                if (!isAllowedImageFile(file)) return showToast("Yalnızca PNG, JPEG veya WebP biçiminde ve 2 MB altında fotoğraf seçin.");
                 const reader = new FileReader();
                 reader.onload = () => {
-                    pendingChatPhotoDataUrl = String(reader.result || "");
+                    if (typeof reader.result !== "string" || !/^data:image\/(png|jpeg|webp);base64,/i.test(reader.result)) {
+                        return showToast("Fotoğraf okunamadı veya desteklenmeyen biçimde.");
+                    }
+                    pendingChatPhotoDataUrl = reader.result;
                     pendingChatPhotoName = file.name;
                     document.getElementById("chat-photo-preview-name").textContent = file.name;
                     document.getElementById("chat-photo-preview-img").src = pendingChatPhotoDataUrl;
                     document.getElementById("chat-photo-preview-bar").classList.remove("hidden");
                     document.getElementById("chat-photo-preview-bar").classList.add("flex");
                 };
+                reader.onerror = () => showToast("Fotoğraf okunamadı.");
                 reader.readAsDataURL(file);
             });
 
+            document.getElementById("chat-pdf-input")?.addEventListener("change", ev => {
+                const file = ev.target.files?.[0]; ev.target.value = "";
+                toggleChatUploadPopover(false);
+                if (!file) return;
+                if (!isAllowedPdfFile(file)) return showToast("Yalnızca PDF biçiminde ve 15 MB altında dosya seçin.");
+                pendingChatPdfFile = file;
+                document.getElementById("chat-pdf-preview-name").textContent = file.name;
+                document.getElementById("chat-pdf-preview-bar").classList.remove("hidden");
+                document.getElementById("chat-pdf-preview-bar").classList.add("flex");
+            });
+
             document.getElementById("chat-clear-photo-btn")?.addEventListener("click", () => {
-                pendingChatPhotoDataUrl = null;
-                pendingChatPhotoName = null;
+                pendingChatPhotoDataUrl = null; pendingChatPhotoName = null;
                 document.getElementById("chat-photo-preview-bar").classList.add("hidden");
                 document.getElementById("chat-photo-preview-bar").classList.remove("flex");
+            });
+
+            document.getElementById("chat-clear-pdf-btn")?.addEventListener("click", () => {
+                pendingChatPdfFile = null;
+                document.getElementById("chat-pdf-preview-bar").classList.add("hidden");
+                document.getElementById("chat-pdf-preview-bar").classList.remove("flex");
             });
 
             document.getElementById("chat-message-form")?.addEventListener("submit", async e => {
                 e.preventDefault();
-                if (!currentUser) return showToast("Mesaj göndermek için giriş yapın.");
+                if (!currentUser) {
+                    openAuthModal(e);
+                    return showToast("Mesaj göndermek için giriş yapın.");
+                }
                 if (!activeChannelId) return showToast("Önce erişilebilir bir kanal seçin.");
                 const inp = document.getElementById("chat-message-input");
                 const body = inp.value.trim();
-                if (!body && !pendingChatPhotoDataUrl) return;
+                if (body.length > 1000) return showToast("Mesaj en fazla 1000 karakter olabilir.");
+                if (!body && !pendingChatPhotoDataUrl && !pendingChatPdfFile) return;
 
-                const newMsg = {
-                    id: Date.now(),
-                    channel_id: activeChannelId,
-                    sender_id: currentUser.id,
-                    sender_name: currentUser.displayName || currentUser.username,
+                const payload = {
+                    channelId: activeChannelId,
                     body,
-                    photo_data_url: pendingChatPhotoDataUrl,
-                    created_at: new Date().toISOString()
+                    photoDataUrl: pendingChatPhotoDataUrl,
+                    pdfName: pendingChatPdfFile ? pendingChatPdfFile.name : null
                 };
-                if (!Array.isArray(localState.messagesByChannel[activeChannelId])) {
-                    localState.messagesByChannel[activeChannelId] = [];
+
+                try {
+                    const res = await apiFetch("/api/chat/messages", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        const created = await res.json();
+                        const msgObj = created.message || {
+                            id: created.id || Date.now(),
+                            channel_id: activeChannelId,
+                            sender_name: currentUser.displayName || currentUser.username,
+                            body,
+                            photo_data_url: pendingChatPhotoDataUrl,
+                            pdf_name: pendingChatPdfFile ? pendingChatPdfFile.name : null,
+                            created_at: new Date().toISOString()
+                        };
+                        appendMessageNode(msgObj);
+                    } else {
+                        showToast("Mesaj sunucuya gönderilemedi.");
+                        return;
+                    }
+                } catch (_err) {
+                    showToast("Sunucu bağlantı hatası.");
+                    return;
                 }
-                localState.messagesByChannel[activeChannelId].push(newMsg);
-                saveLocalState();
+
                 inp.value = "";
-                pendingChatPhotoDataUrl = null;
-                pendingChatPhotoName = null;
+                pendingChatPhotoDataUrl = null; pendingChatPhotoName = null; pendingChatPdfFile = null;
                 document.getElementById("chat-photo-preview-bar").classList.add("hidden");
                 document.getElementById("chat-photo-preview-bar").classList.remove("flex");
-                appendMessageNode(newMsg);
-            });
-
-            document.getElementById("admin-create-user-form")?.addEventListener("submit", async e => {
-                e.preventDefault();
-                const uname = document.getElementById("admin-new-username").value.trim();
-                const rawPass = document.getElementById("admin-new-password").value;
-                const chosenClass = document.getElementById("admin-new-class").value || null;
-                const dName = document.getElementById("admin-new-displayname").value.trim() || uname;
-                const bioText = document.getElementById("admin-new-bio").value.trim();
-                const rolesSet = new Set(selectedCreateUserRoles);
-                rolesSet.add("Ziyaretçi");
-                if (chosenClass) rolesSet.add(chosenClass);
-
-                if (uname.length < 3 || rawPass.length < 6) {
-                    return showToast("Kullanıcı adı en az 3, parola en az 6 karakter olmalıdır.");
-                }
-
-                const passHash = await sha256Hex(rawPass);
-                const newUserObj = {
-                    id: Date.now(),
-                    username: uname,
-                    password_hash: passHash,
-                    display_name: dName,
-                    roles: Array.from(rolesSet),
-                    classes: chosenClass ? [chosenClass] : [],
-                    bio: bioText,
-                    is_active: true
-                };
-                localState.users.unshift(newUserObj);
-                saveLocalState();
-                pushAudit("ADMIN_USER_CREATE", currentUser?.username, `${uname} (${Array.from(rolesSet).join(", ")})`);
-
-                e.target.reset();
-                selectedCreateUserRoles = new Set(["Ziyaretçi", "Öğrenci"]);
-                showToast("Kullanıcı ve rolleri kaydedildi.");
-                await loadAdminOverview();
+                document.getElementById("chat-pdf-preview-bar").classList.add("hidden");
+                document.getElementById("chat-pdf-preview-bar").classList.remove("flex");
             });
 
             document.getElementById("admin-add-news-form")?.addEventListener("submit", async e => {
                 e.preventDefault();
-                const titleVal = document.getElementById("admin-news-title").value.trim();
-                const catVal = document.getElementById("admin-news-category").value.trim();
-                const sumVal = document.getElementById("admin-news-summary").value.trim();
-                if (!titleVal || !catVal || !sumVal) return;
-
-                const newItem = {
-                    id: Date.now(),
-                    category: catVal,
-                    title: titleVal,
-                    summary: sumVal,
-                    published_at: new Date().toISOString()
-                };
-                localState.announcements.unshift(newItem);
-                saveLocalState();
-                pushAudit("ADMIN_NEWS_CREATE", currentUser?.username, titleVal);
-
-                e.target.reset();
-                showToast("Duyuru yayınlandı.");
-                await loadPortalBootstrap();
-                await loadAdminOverview();
+                if (!currentUser?.isHighControl) return showToast("Yetkisiz işlem.");
+                const title = document.getElementById("admin-news-title").value.trim();
+                const category = document.getElementById("admin-news-category").value.trim();
+                const summary = document.getElementById("admin-news-summary").value.trim();
+                if (!title || title.length > 160 || !category || category.length > 60 || !summary || summary.length > 2000) {
+                    return showToast("Duyuru alanlarını kontrol edin (başlık 160, kategori 60, özet 2000 karakter).");
+                }
+                try {
+                    const res = await apiFetch("/api/admin/news", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ title, category, summary })
+                    });
+                    if (res.ok) {
+                        e.target.reset();
+                        await loadPortalBootstrap();
+                        showToast("Duyuru yayınlandı.");
+                    } else {
+                        showToast("Duyuru yayınlanamadı.");
+                    }
+                } catch (_err) {
+                    showToast("Sunucu bağlantı hatası.");
+                }
             });
-
-            document.querySelectorAll(".board-tool-btn").forEach(b => b.addEventListener("click", () => setBoardTool(b.dataset.tool)));
-            document.querySelectorAll(".board-surface-btn").forEach(b => b.addEventListener("click", () => setBoardSurface(b.dataset.surface)));
-            document.querySelectorAll(".board-color-btn").forEach(b => b.addEventListener("click", () => { boardColor = b.dataset.color; if (boardTool === "eraser") setBoardTool("pen"); }));
-            document.getElementById("board-size-range")?.addEventListener("input", ev => setBoardLineWidth(ev.target.value));
-            document.getElementById("fs-board-size-range")?.addEventListener("input", ev => setBoardLineWidth(ev.target.value));
-            document.getElementById("board-clear-btn")?.addEventListener("click", clearBoardCanvas);
-            document.getElementById("fs-clear-btn")?.addEventListener("click", clearBoardCanvas);
-            document.getElementById("board-fullscreen-btn")?.addEventListener("click", () => { document.getElementById("pdf-fullscreen-overlay").classList.remove("hidden"); setTimeout(resizeBoardCanvases, 50); });
-            document.getElementById("fs-exit-btn")?.addEventListener("click", () => { document.getElementById("pdf-fullscreen-overlay").classList.add("hidden"); setTimeout(resizeBoardCanvases, 50); });
-            document.getElementById("pdf-prev-btn")?.addEventListener("click", () => { if (currentPdfDoc && currentPdfPage > 1) { currentPdfPage -= 1; clearBoardCanvas(); renderPdfPage(currentPdfPage); } });
-            document.getElementById("pdf-next-btn")?.addEventListener("click", () => { if (currentPdfDoc && currentPdfPage < currentPdfDoc.numPages) { currentPdfPage += 1; clearBoardCanvas(); renderPdfPage(currentPdfPage); } });
-            document.getElementById("pdf-jump-btn")?.addEventListener("click", () => {
-                if (!currentPdfDoc) return;
-                const p = parseInt(document.getElementById("pdf-jump-input").value, 10);
-                if (p >= 1 && p <= currentPdfDoc.numPages) { currentPdfPage = p; clearBoardCanvas(); renderPdfPage(p); }
-            });
-            document.getElementById("pdf-upload-input")?.addEventListener("change", async ev => {
-                const file = ev.target.files?.[0]; ev.target.value = "";
-                if (!file || typeof pdfjsLib === "undefined") return showToast("PDF okuyucu hazır değil veya dosya seçilmedi.");
-                const buf = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
-                currentPdfDoc = pdf; currentPdfPage = 1;
-                document.getElementById("pdf-page-jump-box")?.classList.remove("hidden");
-                document.getElementById("board-empty-hint")?.classList.add("hidden");
-                resizeBoardCanvases(); renderPdfPage(1);
-                showToast(`PDF yüklendi (${pdf.numPages} sayfa).`);
-            });
-            window.addEventListener("resize", resizeBoardCanvases);
         }
 
         window.addEventListener("DOMContentLoaded", async () => {
@@ -1756,8 +1646,6 @@
                     `${now.toLocaleDateString("tr-TR", { day: "2-digit", month: "long", year: "numeric" })} • ${now.toLocaleTimeString("tr-TR")}`;
             }, 1000);
             bindEvents();
-            initDrawing();
-            resizeBoardCanvases();
             await refreshSessionAndData();
             if (typeof lucide !== "undefined") lucide.createIcons();
         });
