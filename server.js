@@ -636,4 +636,184 @@ app.get('/api/admin/overview', requirePermission('users.manage'), async (req, re
   }
 });
 
-app.post('/api/admin/users', requirePermission('users.manage'), async (req, res, next)
+app.post('/api/admin/users', requirePermission('users.manage'), async (req, res, next) => {
+  const client = await pool.connect();
+  try {
+    const username = String(req.body.username || '').trim().toLowerCase();
+    const fullName = String(req.body.full_name || '').trim();
+    const password = String(req.body.password || '');
+    const classId = req.body.class_id || null;
+    const roleNames = Array.isArray(req.body.roles) ? req.body.roles : ['Öğrenci'];
+
+    if (!username || !fullName || password.length < 6) {
+      return res.status(400).json({ error: 'Kullanıcı adı, ad soyad ve en az 6 karakterlik şifre zorunludur.' });
+    }
+
+    await client.query('BEGIN');
+    const uIns = await client.query(
+      `INSERT INTO users (username, full_name, password_hash, class_id)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, username, full_name, class_id, is_active`,
+      [username, fullName, hashPassword(password), classId]
+    );
+    const newUser = uIns.rows[0];
+
+    for (const rName of roleNames) {
+      const rRes = await client.query('SELECT id FROM roles WHERE name = $1', [rName]);
+      if (rRes.rows[0]) {
+        await client.query(
+          'INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+          [newUser.id, rRes.rows[0].id]
+        );
+      }
+    }
+
+    await client.query('COMMIT');
+    await writeAuditLog(req, 'admin.user.create', 'user', newUser.id, { username, roles: roleNames });
+    res.status(201).json({ user: newUser });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'Bu kullanıcı adı zaten kayıtlı.' });
+    }
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
+app.patch('/api/admin/users/:userId', requirePermission('users.manage'), async (req, res, next) => {
+  const client = await pool.connect();
+  try {
+    const { userId } = req.params;
+    const uRes = await client.query('SELECT id FROM users WHERE id = $1', [userId]);
+    if (!uRes.rows[0]) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
+
+    await client.query('BEGIN');
+    if (req.body.class_id !== undefined) {
+      await client.query('UPDATE users SET class_id = $1, updated_at = NOW() WHERE id = $2', [req.body.class_id || null, userId]);
+    }
+    if (typeof req.body.is_active === 'boolean') {
+      await client.query('UPDATE users SET is_active = $1, updated_at = NOW() WHERE id = $2', [req.body.is_active, userId]);
+    }
+    if (Array.isArray(req.body.roles)) {
+      await client.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
+      for (const rName of req.body.roles) {
+        const rRes = await client.query('SELECT id FROM roles WHERE name = $1', [rName]);
+        if (rRes.rows[0]) {
+          await client.query(
+            'INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+            [userId, rRes.rows[0].id]
+          );
+        }
+      }
+    }
+    await client.query('COMMIT');
+    await writeAuditLog(req, 'admin.user.update', 'user', userId, req.body);
+    res.json({ ok: true });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
+// İlk kurulumda yönetici hesabı oluşturma (yalnızca hiç kullanıcı yoksa çalışır)
+app.post('/api/setup/bootstrap-admin', async (req, res, next) => {
+  const client = await pool.connect();
+  try {
+    const countRes = await client.query('SELECT count(*)::int AS cnt FROM users');
+    if (countRes.rows[0].cnt > 0) {
+      return res.status(409).json({ error: 'Sistemde zaten kayıtlı kullanıcı bulunuyor.' });
+    }
+
+    const username = String(req.body.username || 'admin').trim().toLowerCase();
+    const fullName = String(req.body.full_name || 'Sistem Yöneticisi').trim();
+    const password = String(req.body.password || '');
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Yönetici şifresi en az 8 karakter olmalıdır.' });
+    }
+
+    await client.query('BEGIN');
+    const uIns = await client.query(
+      `INSERT INTO users (username, full_name, password_hash)
+       VALUES ($1, $2, $3)
+       RETURNING id, username, full_name`,
+      [username, fullName, hashPassword(password)]
+    );
+    const adminUser = uIns.rows[0];
+
+    const roleRes = await client.query("SELECT id FROM roles WHERE name = 'Admin'");
+    if (roleRes.rows[0]) {
+      await client.query(
+        'INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+        [adminUser.id, roleRes.rows[0].id]
+      );
+    }
+
+    await client.query('COMMIT');
+    res.status(201).json({ ok: true, user: adminUser });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
+// Tüm diğer isteklerde arayüzü sun
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Sunucu tarafında bir hata oluştu.' });
+});
+
+wss.on('connection', async (ws, req) => {
+  try {
+    const cookieHeader = req.headers.cookie || '';
+    const parsed = Object.fromEntries(
+      cookieHeader
+        .split(';')
+        .map((part) => part.trim().split('='))
+        .filter(([k, v]) => k && v)
+        .map(([k, v]) => [k, decodeURIComponent(v)])
+    );
+    const rawToken = parsed[SESSION_COOKIE_NAME];
+    if (!rawToken) return ws.close(4001, 'Unauthorized');
+
+    const tokenHash = sha256(rawToken);
+    const builtinSess = getBuiltinSession(tokenHash);
+    let user = null;
+
+    if (builtinSess) {
+      user = await getUserWithAccess('builtin-admin');
+    } else {
+      const sessRes = await pool.query(
+        'SELECT user_id FROM sessions WHERE token_hash = $1 AND expires_at > NOW()',
+        [tokenHash]
+      );
+      if (!sessRes.rows[0]) return ws.close(4001, 'Unauthorized');
+      user = await getUserWithAccess(sessRes.rows[0].user_id);
+    }
+
+    if (!user) return ws.close(4001, 'Unauthorized');
+
+    const chRes = await pool.query('SELECT * FROM chat_channels');
+    const allowedIds = new Set(
+      chRes.rows.filter((ch) => canAccessChannel(user, ch)).map((ch) => ch.id)
+    );
+
+    ws.user = user;
+    ws.allowedChannelIds = allowedIds;
+  } catch (err) {
+    ws.close(1011, 'Server error');
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`SATSO MTAL Portalı ${PORT} portunda çalışıyor.`);
+});
